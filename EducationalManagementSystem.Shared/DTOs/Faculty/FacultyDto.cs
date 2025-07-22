@@ -1,0 +1,22 @@
+﻿using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.DTOs.User;
+
+namespace EducationalManagementSystem.Shared.DTOs.Faculty
+{
+    public class FacultyDto
+    {
+        public int Id { get; set; }
+        public string EmployeeId { get; set; } = string.Empty;
+        public string CNIC { get; set; } = string.Empty;
+        public DateTime? DateOfBirth { get; set; }
+        public Gender Gender { get; set; }
+        public string? Qualification { get; set; }
+        public string? Experience { get; set; }
+        public string? Specialization { get; set; }
+        public DateTime? JoiningDate { get; set; }
+        public decimal? Salary { get; set; }
+        public FacultyStatus Status { get; set; }
+
+        public UserDto User { get; set; } = null!;
+    }
+}

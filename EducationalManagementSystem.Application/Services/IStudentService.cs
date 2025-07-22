@@ -1,0 +1,18 @@
+﻿using EducationalManagementSystem.Shared.DTOs.Common;
+using EducationalManagementSystem.Shared.DTOs.Student;
+using EducationalManagementSystem.Shared.Models;
+using Microsoft.AspNetCore.Http;
+
+namespace EducationalManagementSystem.Application.Services
+{
+    public interface IStudentService
+    {
+        Task<ApiResponse<StudentDto>> CreateStudentAsync(CreateStudentDto request);
+        Task<ApiResponse<List<StudentDto>>> GetAllStudentsAsync(PaginationFilter filter);
+        Task<ApiResponse<StudentDto>> GetStudentByIdAsync(int id);
+        Task<ApiResponse<StudentDto>> UpdateStudentAsync(int id, UpdateStudentDto request);
+        Task<ApiResponse> DeleteStudentAsync(int id);
+        Task<ApiResponse<BulkUploadResponseDto>> BulkUploadStudentsAsync(IFormFile file);
+        Task<ApiResponse<string>> UploadProfilePictureAsync(IFormFile file);
+    }
+}

@@ -1,0 +1,15 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.vs
+/EducationalManagementSystem.API/bin/Debug/net9.0
+/EducationalManagementSystem.API/obj
+/EducationalManagementSystem.Application/bin/Debug/net9.0
+/EducationalManagementSystem.Application/obj
+/EducationalManagementSystem.Domain/bin/Debug/net9.0
+/EducationalManagementSystem.Domain/obj
+/EducationalManagementSystem.Infrastructure/bin/Debug/net9.0
+/EducationalManagementSystem.Infrastructure/obj
+/EducationalManagementSystem.Shared/bin/Debug/net9.0
+/EducationalManagementSystem.Shared/obj

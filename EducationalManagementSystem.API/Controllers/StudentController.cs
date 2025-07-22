@@ -1,0 +1,70 @@
+﻿using EducationalManagementSystem.Application.Services;
+using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.DTOs.Student;
+using EducationalManagementSystem.Shared.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace EducationalManagementSystem.API.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    [Authorize]
+    public class StudentsController : ControllerBase
+    {
+        private readonly IStudentService _studentService;
+
+        public StudentsController(IStudentService studentService)
+        {
+            _studentService = studentService;
+        }
+
+        [HttpPost]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        public async Task<IActionResult> CreateStudent([FromForm] CreateStudentDto request)
+        {
+            var result = await _studentService.CreateStudentAsync(request);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpGet]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        public async Task<IActionResult> GetAllStudents([FromQuery] PaginationFilter filter)
+        {
+            var result = await _studentService.GetAllStudentsAsync(filter);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpGet("{id}")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        public async Task<IActionResult> GetStudentById(int id)
+        {
+            var result = await _studentService.GetStudentByIdAsync(id);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        public async Task<IActionResult> UpdateStudent(int id, UpdateStudentDto request)
+        {
+            var result = await _studentService.UpdateStudentAsync(id, request);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        public async Task<IActionResult> DeleteStudent(int id)
+        {
+            var result = await _studentService.DeleteStudentAsync(id);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpPost("bulk-upload")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        public async Task<IActionResult> BulkUploadStudents(IFormFile file)
+        {
+            var result = await _studentService.BulkUploadStudentsAsync(file);
+            return StatusCode(result.StatusCode, result);
+        }
+    }
+}
