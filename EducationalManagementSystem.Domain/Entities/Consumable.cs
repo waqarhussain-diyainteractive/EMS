@@ -6,8 +6,8 @@ namespace EducationalManagementSystem.Domain.Entities
     public class Consumable : BaseEntity
     {
         public string Name { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string Unit { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string? Unit { get; set; }
         public decimal UnitPrice { get; set; }
         public int StockQuantity { get; set; }
         public int MinimumStockLevel { get; set; }

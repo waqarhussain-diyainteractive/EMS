@@ -188,7 +188,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -339,7 +338,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -719,7 +717,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Comments")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1297,7 +1294,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "bTQ/ILIXQ60wJijrrlWUBy8wb4MFfpFPjw+UXh3gVxM7axj9nHVe4eMGf0noU/o4",
+                            PasswordHash = "/AJ85zaFMQ05VejF/gXpyxBNoqIAD+V9OcxSoA7BmF19kY2EmKeXltx8lXx46rcH",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });

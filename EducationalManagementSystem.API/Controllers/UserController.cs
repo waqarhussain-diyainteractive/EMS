@@ -51,8 +51,17 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
+        [HttpDelete("{id}")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        public async Task<IActionResult> DeleteUser(int id)
+        {
+            var result = await _userService.DeleteUserAsync(id);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        // --- Staff Self-Service Endpoints ---
+
         [HttpPut("my-profile")]
-        // Any authenticated staff member can update their own profile
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.Faculty)},{nameof(UserRole.HR)}")]
         public async Task<IActionResult> UpdateMyProfile([FromBody] MyProfileUpdateDto request)
         {
@@ -68,11 +77,21 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
-        [HttpDelete("{id}")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
-        public async Task<IActionResult> DeleteUser(int id)
+        // --- Super Admin Self-Service Endpoints ---
+
+        [HttpGet("super-admin/my-profile")]
+        [Authorize(Roles = nameof(UserRole.SuperAdmin))]
+        public async Task<IActionResult> GetMySuperAdminProfile()
         {
-            var result = await _userService.DeleteUserAsync(id);
+            var result = await _userService.GetMySuperAdminProfileAsync();
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpPut("super-admin/my-profile")]
+        [Authorize(Roles = nameof(UserRole.SuperAdmin))]
+        public async Task<IActionResult> UpdateMySuperAdminProfile([FromBody] UpdateSuperAdminProfileDto request)
+        {
+            var result = await _userService.UpdateMySuperAdminProfileAsync(request);
             return StatusCode(result.StatusCode, result);
         }
     }

@@ -13,5 +13,7 @@ namespace EducationalManagementSystem.Application.Services
         Task<ApiResponse> DeleteUserAsync(int id);
         Task<ApiResponse<UserDto>> UpdateMyProfileAsync(MyProfileUpdateDto request);
         Task<ApiResponse<string>> UploadProfilePictureAsync(IFormFile file);
+        Task<ApiResponse<UserDto>> GetMySuperAdminProfileAsync();
+        Task<ApiResponse<UserDto>> UpdateMySuperAdminProfileAsync(UpdateSuperAdminProfileDto request);
     }
 }

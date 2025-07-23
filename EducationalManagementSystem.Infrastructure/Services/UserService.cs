@@ -55,21 +55,39 @@ namespace EducationalManagementSystem.Infrastructure.Services
         public async Task<ApiResponse<List<UserDto>>> GetAllUsersAsync(UserPaginationFilter filter)
         {
             var result = await _userRepository.GetPaginatedUsersAsync(filter);
+
+            var currentUserId = GetCurrentUserId();
+            // If the current user is NOT the Super Admin, remove the Super Admin from the list if present.
+            if (currentUserId != 1)
+            {
+                result.Data.RemoveAll(u => u.Id == 1);
+            }
+
             var userDtos = result.Data.Select(MapUserToDto).ToList();
+            var totalPages = (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize);
             var paginationInfo = new PaginationInfo
             {
                 TotalRecords = result.TotalRecords,
                 PageNumber = filter.PageNumber,
                 PageSize = filter.PageSize,
-                TotalPages = (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize),
+                TotalPages = totalPages,
                 HasPreviousPage = filter.PageNumber > 1,
-                HasNextPage = filter.PageNumber < (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize)
+                HasNextPage = filter.PageNumber < totalPages
             };
             return new ApiResponse<List<UserDto>> { Success = true, Data = userDtos, Pagination = paginationInfo, StatusCode = (int)HttpStatusCode.OK };
         }
 
         public async Task<ApiResponse<UserDto>> GetUserByIdAsync(int id)
         {
+            if (id == 1)
+            {
+                var currentUserId = GetCurrentUserId();
+                if (currentUserId == null || currentUserId.Value != 1)
+                {
+                    return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.ACCESS_DENIED, StatusCode = (int)HttpStatusCode.Forbidden };
+                }
+            }
+
             var user = await _userRepository.GetUserByIdWithRoleAsync(id);
             if (user == null)
                 return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.USER_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
@@ -78,6 +96,11 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
         public async Task<ApiResponse<UserDto>> UpdateUserAsync(int id, UpdateUserDto request)
         {
+            if (id == 1)
+            {
+                return new ApiResponse<UserDto> { Success = false, Message = "The Super Admin account cannot be modified through this endpoint.", StatusCode = (int)HttpStatusCode.Forbidden };
+            }
+
             var user = await _userRepository.GetUserByIdWithRoleAsync(id);
             if (user == null)
                 return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.USER_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
@@ -86,8 +109,6 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.EMAIL_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
             if (user.PhoneNumber != request.PhoneNumber && !await _userRepository.IsPhoneNumberUniqueAsync(request.PhoneNumber))
                 return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.PHONE_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
-            if (user.Role.Name == "SuperAdmin" && (request.RoleId != user.RoleId || !request.IsActive))
-                return new ApiResponse<UserDto> { Success = false, Message = "Cannot change the role or deactivate the primary Super Admin.", StatusCode = (int)HttpStatusCode.Forbidden };
 
             user.Name = request.Name;
             user.PhoneNumber = request.PhoneNumber;
@@ -113,11 +134,14 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
         public async Task<ApiResponse> DeleteUserAsync(int id)
         {
+            if (id == 1)
+            {
+                return new ApiResponse { Success = false, Message = ErrorMessages.CANNOT_DELETE_SUPER_ADMIN, StatusCode = (int)HttpStatusCode.BadRequest };
+            }
+
             var user = await _userRepository.GetUserByIdWithRoleAsync(id);
             if (user == null)
                 return new ApiResponse { Success = false, Message = ErrorMessages.USER_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
-            if (user.Role.Name == "SuperAdmin")
-                return new ApiResponse { Success = false, Message = ErrorMessages.CANNOT_DELETE_SUPER_ADMIN, StatusCode = (int)HttpStatusCode.BadRequest };
 
             user.IsActive = false;
             await _userRepository.UpdateAsync(user);
@@ -136,11 +160,15 @@ namespace EducationalManagementSystem.Infrastructure.Services
             if (user == null)
                 return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.USER_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
 
+            if (!user.IsActive)
+                return new ApiResponse<UserDto> { Success = false, Message = "Your account is deactivated.", StatusCode = (int)HttpStatusCode.Forbidden };
+
             if (user.PhoneNumber != request.PhoneNumber && !await _userRepository.IsPhoneNumberUniqueAsync(request.PhoneNumber))
                 return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.PHONE_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
 
             user.Name = request.Name;
             user.PhoneNumber = request.PhoneNumber;
+
             await _userRepository.UpdateAsync(user);
             return new ApiResponse<UserDto> { Success = true, Data = MapUserToDto(user), Message = SuccessMessages.PROFILE_UPDATED, StatusCode = (int)HttpStatusCode.OK };
         }
@@ -155,6 +183,9 @@ namespace EducationalManagementSystem.Infrastructure.Services
             if (user == null)
                 return new ApiResponse<string> { Success = false, Message = ErrorMessages.USER_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
 
+            if (!user.IsActive)
+                return new ApiResponse<string> { Success = false, Message = "Your account is deactivated.", StatusCode = (int)HttpStatusCode.Forbidden };
+
             var fileUrlPath = await SaveProfilePictureAsync(file);
             user.ProfilePicture = fileUrlPath;
             await _userRepository.UpdateAsync(user);
@@ -162,14 +193,60 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return new ApiResponse<string> { Success = true, Data = fileUrlPath, Message = "Profile picture updated successfully.", StatusCode = (int)HttpStatusCode.OK };
         }
 
+        public async Task<ApiResponse<UserDto>> GetMySuperAdminProfileAsync()
+        {
+            var currentUserId = GetCurrentUserId();
+            if (currentUserId == null || currentUserId.Value != 1)
+            {
+                return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.ACCESS_DENIED, StatusCode = (int)HttpStatusCode.Forbidden };
+            }
+
+            var user = await _userRepository.GetUserByIdWithRoleAsync(currentUserId.Value);
+            if (user == null)
+            {
+                return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.USER_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+            }
+
+            return new ApiResponse<UserDto> { Success = true, Data = MapUserToDto(user), StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        public async Task<ApiResponse<UserDto>> UpdateMySuperAdminProfileAsync(UpdateSuperAdminProfileDto request)
+        {
+            var currentUserId = GetCurrentUserId();
+            if (currentUserId == null || currentUserId.Value != 1)
+            {
+                return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.ACCESS_DENIED, StatusCode = (int)HttpStatusCode.Forbidden };
+            }
+
+            var user = await _userRepository.GetUserByIdWithRoleAsync(currentUserId.Value);
+            if (user == null)
+            {
+                return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.USER_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+            }
+
+            if (user.PhoneNumber != request.PhoneNumber && !await _userRepository.IsPhoneNumberUniqueAsync(request.PhoneNumber))
+            {
+                return new ApiResponse<UserDto> { Success = false, Message = ErrorMessages.PHONE_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
+            }
+
+            user.Name = request.Name;
+            user.PhoneNumber = request.PhoneNumber;
+            user.Email = request.Email;
+            if (!string.IsNullOrWhiteSpace(request.Password))
+            {
+                user.PasswordHash = PasswordHasher.Hash(request.Password);
+            }
+
+            await _userRepository.UpdateAsync(user);
+            return new ApiResponse<UserDto> { Success = true, Data = MapUserToDto(user), Message = SuccessMessages.PROFILE_UPDATED, StatusCode = (int)HttpStatusCode.OK };
+        }
+
         private async Task<string> SaveProfilePictureAsync(IFormFile file)
         {
             string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "profiles");
             if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
-
-            string uniqueFileName = $"{Guid.NewGuid()}_{file.FileName}";
+            string uniqueFileName = $"{Guid.NewGuid()}_{Path.GetExtension(file.FileName)}";
             string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
             using (var fileStream = new FileStream(filePath, FileMode.Create))
             {
                 await file.CopyToAsync(fileStream);
@@ -179,6 +256,8 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
         private int? GetCurrentUserId()
         {
+            var userType = _httpContextAccessor.HttpContext?.User?.FindFirstValue("userType");
+            if (userType != "Staff") return null;
             var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
             return int.TryParse(userIdClaim, out var userId) ? userId : null;
         }

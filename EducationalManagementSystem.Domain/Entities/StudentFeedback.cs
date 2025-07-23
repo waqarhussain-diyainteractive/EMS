@@ -11,7 +11,7 @@ namespace EducationalManagementSystem.Domain.Entities
         public int FacilityRating { get; set; }
         public int InstructorRating { get; set; }
         public int OverallRating { get; set; }
-        public string Comments { get; set; } = string.Empty;
+        public string? Comments { get; set; }
         public string? Suggestions { get; set; }
         public DateTime FeedbackDate { get; set; }
 
