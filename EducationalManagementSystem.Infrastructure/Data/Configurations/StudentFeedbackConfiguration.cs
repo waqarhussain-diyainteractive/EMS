@@ -10,13 +10,19 @@ namespace EducationalManagementSystem.Infrastructure.Data.Configurations
         {
             builder.HasKey(sf => sf.Id);
 
-            // FIX: Correct relationship to StudentProfile
-            builder.HasOne(sf => sf.StudentProfile)
-                .WithMany(p => p.StudentFeedbacks)
-                .HasForeignKey(sf => sf.StudentProfileId)
-                .OnDelete(DeleteBehavior.Restrict);
+            // --- THIS IS THE FIX ---
 
-            builder.HasIndex(sf => new { sf.StudentProfileId, sf.TradeId, sf.TradeBatchId }).IsUnique();
+            // 1. Define the relationship to the enrollment record (StudentTrade)
+            builder.HasOne(sf => sf.StudentTrade)
+                .WithMany() // An enrollment doesn't need a collection of feedback
+                .HasForeignKey(sf => sf.StudentTradeId)
+                .OnDelete(DeleteBehavior.Restrict); // Prevent deleting an enrollment if it has feedback
+
+            // 2. Define the uniqueness constraint on the enrollment ID
+            // This enforces the rule: "one feedback per enrollment"
+            builder.HasIndex(sf => sf.StudentTradeId).IsUnique();
+
+            // --- END OF FIX ---
         }
     }
 }

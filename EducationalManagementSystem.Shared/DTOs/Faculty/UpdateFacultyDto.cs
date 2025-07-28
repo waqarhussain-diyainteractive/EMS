@@ -31,5 +31,6 @@ namespace EducationalManagementSystem.Shared.DTOs.Faculty
         public decimal? Salary { get; set; }
         public DateTime? JoiningDate { get; set; }
         public FacultyStatus Status { get; set; }
+        public IFormFile? ProfilePicture { get; set; }
     }
 }

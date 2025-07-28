@@ -226,7 +226,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     FatherWorkAddress = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     EnrollmentDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    Session = table.Column<int>(type: "int", nullable: true),
                     IsFeePaid = table.Column<bool>(type: "bit", nullable: true),
                     Status = table.Column<int>(type: "int", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -291,8 +290,9 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    TradeId = table.Column<int>(type: "int", nullable: false),
+                    ExaminationBoardTradeId = table.Column<int>(type: "int", nullable: false),
                     BatchNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Session = table.Column<int>(type: "int", nullable: false),
                     StartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     EndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     MaxStudents = table.Column<int>(type: "int", nullable: true),
@@ -310,8 +310,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_TradeBatches", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_TradeBatches_Trades_TradeId",
-                        column: x => x.TradeId,
+                        name: "FK_TradeBatches_Trades_ExaminationBoardTradeId",
+                        column: x => x.ExaminationBoardTradeId,
                         principalTable: "Trades",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
@@ -652,7 +652,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
             migrationBuilder.InsertData(
                 table: "Users",
                 columns: new[] { "Id", "CreatedAt", "CreatedBy", "DeletedAt", "DeletedBy", "Email", "IsActive", "IsDeleted", "IsEmailVerified", "IsPhoneVerified", "LastLoginAt", "Name", "OtpCode", "OtpExpiry", "OtpType", "PasswordHash", "PhoneNumber", "ProfilePicture", "RefreshToken", "RefreshTokenExpiry", "RoleId", "UpdatedAt", "UpdatedBy" },
-                values: new object[] { 1, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 1, null, null, "waqar.hussain.keeryo@gmail.com", true, false, true, true, null, "Waqar Hussain", null, null, null, "/AJ85zaFMQ05VejF/gXpyxBNoqIAD+V9OcxSoA7BmF19kY2EmKeXltx8lXx46rcH", "+923022900449", null, null, null, 1, null, null });
+                values: new object[] { 1, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 1, null, null, "waqar.hussain.keeryo@gmail.com", true, false, true, true, null, "Waqar Hussain", null, null, null, "aZLAjFhgeDK0yRjWR1+z0g0ypg2LQaPxX7RS7HmNnsdYUQnjvCy84Juj8W5dMxzx", "+923022900449", null, null, null, 1, null, null });
 
             migrationBuilder.CreateIndex(
                 name: "IX_AuditLogs_StudentUserId",
@@ -813,9 +813,9 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_TradeBatches_TradeId_BatchNumber",
+                name: "IX_TradeBatches_ExaminationBoardTradeId_BatchNumber",
                 table: "TradeBatches",
-                columns: new[] { "TradeId", "BatchNumber" },
+                columns: new[] { "ExaminationBoardTradeId", "BatchNumber" },
                 unique: true);
 
             migrationBuilder.CreateIndex(

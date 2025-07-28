@@ -11,12 +11,32 @@ namespace EducationalManagementSystem.Infrastructure.Repositories
 
         public async Task<List<StudentProfile>> GetAllStudentsWithUserAsync()
         {
-            return await _context.StudentProfiles.Include(s => s.StudentUser).ToListAsync();
+            return await _context.StudentProfiles
+                .Include(p => p.StudentUser)
+                .Include(p => p.StudentTrades)
+                    .ThenInclude(st => st.TradeBatch)
+                        .ThenInclude(tb => tb.ExaminationBoardTrade)
+                            .ThenInclude(ebt => ebt.Trade)
+                .Include(p => p.StudentTrades)
+                    .ThenInclude(st => st.TradeBatch)
+                        .ThenInclude(tb => tb.ExaminationBoardTrade)
+                            .ThenInclude(ebt => ebt.ExaminationBoard)
+                .ToListAsync();
         }
 
         public async Task<StudentProfile?> GetStudentByIdWithUserAsync(int id)
         {
-            return await _context.StudentProfiles.Include(s => s.StudentUser).FirstOrDefaultAsync(s => s.Id == id);
+            return await _context.StudentProfiles
+                .Include(p => p.StudentUser)
+                .Include(p => p.StudentTrades)
+                    .ThenInclude(st => st.TradeBatch)
+                        .ThenInclude(tb => tb.ExaminationBoardTrade)
+                            .ThenInclude(ebt => ebt.Trade)
+                .Include(p => p.StudentTrades)
+                    .ThenInclude(st => st.TradeBatch)
+                        .ThenInclude(tb => tb.ExaminationBoardTrade)
+                            .ThenInclude(ebt => ebt.ExaminationBoard)
+                .FirstOrDefaultAsync(p => p.Id == id);
         }
 
         public async Task<bool> IsCNICUniqueAsync(string? cnic)

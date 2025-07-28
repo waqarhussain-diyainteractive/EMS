@@ -7,26 +7,21 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EducationalManagementSystem.API.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/staff-users")]
     [ApiController]
     [Authorize]
-    public class UserController : ControllerBase
+    public class StaffUsersController : ControllerBase
     {
         private readonly IUserService _userService;
 
-        public UserController(IUserService userService)
+        public StaffUsersController(IUserService userService)
         {
             _userService = userService;
         }
 
-        [HttpPost]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
-        public async Task<IActionResult> CreateUser([FromForm] CreateUserDto request)
-        {
-            var result = await _userService.CreateUserAsync(request);
-            return StatusCode(result.StatusCode, result);
-        }
+        // --- Admin Endpoints ---
 
+        // GET api/staff-users
         [HttpGet]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
         public async Task<IActionResult> GetAllUsers([FromQuery] UserPaginationFilter filter)
@@ -35,6 +30,7 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
+        // GET api/staff-users/2
         [HttpGet("{id}")]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
         public async Task<IActionResult> GetUserById(int id)
@@ -43,6 +39,16 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
+        // POST api/staff-users
+        [HttpPost]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        public async Task<IActionResult> CreateUser([FromForm] CreateUserDto request)
+        {
+            var result = await _userService.CreateUserAsync(request);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        // PUT api/staff-users/2
         [HttpPut("{id}")]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
         public async Task<IActionResult> UpdateUser(int id, [FromForm] UpdateUserDto request)
@@ -51,6 +57,7 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
+        // DELETE api/staff-users/2
         [HttpDelete("{id}")]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
         public async Task<IActionResult> DeleteUser(int id)
@@ -61,7 +68,8 @@ namespace EducationalManagementSystem.API.Controllers
 
         // --- Staff Self-Service Endpoints ---
 
-        [HttpPut("my-profile")]
+        // PUT api/staff-users/profile/me
+        [HttpPut("profile/me")]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.Faculty)},{nameof(UserRole.HR)}")]
         public async Task<IActionResult> UpdateMyProfile([FromBody] MyProfileUpdateDto request)
         {
@@ -69,7 +77,8 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
-        [HttpPost("my-profile/picture")]
+        // POST api/staff-users/profile/me/picture
+        [HttpPost("profile/me/picture")]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.Faculty)},{nameof(UserRole.HR)}")]
         public async Task<IActionResult> UploadProfilePicture(IFormFile file)
         {
@@ -79,7 +88,8 @@ namespace EducationalManagementSystem.API.Controllers
 
         // --- Super Admin Self-Service Endpoints ---
 
-        [HttpGet("super-admin/my-profile")]
+        // GET api/staff-users/super-admin/profile
+        [HttpGet("super-admin/profile")]
         [Authorize(Roles = nameof(UserRole.SuperAdmin))]
         public async Task<IActionResult> GetMySuperAdminProfile()
         {
@@ -87,7 +97,8 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
-        [HttpPut("super-admin/my-profile")]
+        // PUT api/staff-users/super-admin/profile
+        [HttpPut("super-admin/profile")]
         [Authorize(Roles = nameof(UserRole.SuperAdmin))]
         public async Task<IActionResult> UpdateMySuperAdminProfile([FromBody] UpdateSuperAdminProfileDto request)
         {

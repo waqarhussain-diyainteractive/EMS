@@ -13,6 +13,6 @@ namespace EducationalManagementSystem.Application.Services
         Task<ApiResponse<StudentDto>> UpdateStudentAsync(int id, UpdateStudentDto request);
         Task<ApiResponse> DeleteStudentAsync(int id);
         Task<ApiResponse<BulkUploadResponseDto>> BulkUploadStudentsAsync(IFormFile file);
-        Task<ApiResponse<string>> UploadProfilePictureAsync(IFormFile file);
+        Task<ApiResponse<StudentDto>> UpdateStudentAccountAsync(int studentProfileId, UpdateStudentAccountDto request);
     }
 }

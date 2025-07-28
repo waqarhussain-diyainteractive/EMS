@@ -6,8 +6,8 @@ namespace EducationalManagementSystem.Shared.DTOs.Student
     public class StudentDto
     {
         public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
         public string? GRNumber { get; set; }
+        public string Name { get; set; } = string.Empty;
         public string? CNIC { get; set; }
         public DateTime? NicIssueDate { get; set; }
         public DateTime? DateOfBirth { get; set; }
@@ -22,11 +22,10 @@ namespace EducationalManagementSystem.Shared.DTOs.Student
         public string? FatherWorkAddress { get; set; }
         public string? Address { get; set; }
         public DateTime? EnrollmentDate { get; set; }
-        public Session? Session { get; set; }
         public bool? IsFeePaid { get; set; }
         public StudentStatus Status { get; set; }
 
-        // Nested UserDto containing info from StudentUser
+        public List<StudentTradeDto> Enrollments { get; set; } = new List<StudentTradeDto>();
         public UserDto User { get; set; } = null!;
     }
 }

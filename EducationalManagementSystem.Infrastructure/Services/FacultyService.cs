@@ -1,4 +1,5 @@
-﻿using EducationalManagementSystem.Application.IRepositories;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using EducationalManagementSystem.Application.IRepositories;
 using EducationalManagementSystem.Application.Services;
 using EducationalManagementSystem.Application.Utils;
 using EducationalManagementSystem.Domain.Entities;
@@ -132,6 +133,11 @@ namespace EducationalManagementSystem.Infrastructure.Services
             if (faculty.CNIC != request.CNIC && !await _facultyRepository.IsCNICUniqueAsync(request.CNIC))
                 return new ApiResponse<FacultyDto> { Success = false, Message = "A faculty member with this CNIC already exists.", StatusCode = (int)HttpStatusCode.BadRequest };
 
+            if (request.ProfilePicture != null)
+            {
+                faculty.User.ProfilePicture = await SaveProfilePictureAsync(request.ProfilePicture);
+            }
+
             faculty.User.Name = request.Name;
             faculty.User.PhoneNumber = request.PhoneNumber;
             faculty.EmployeeId = request.EmployeeId;
@@ -158,23 +164,6 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
             await _userRepository.DeleteAsync(faculty.User);
             return new ApiResponse { Success = true, Message = SuccessMessages.DELETED_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
-        }
-
-        public async Task<ApiResponse<string>> UploadFacultyProfilePictureAsync(int facultyId, IFormFile file)
-        {
-            var faculty = await _facultyRepository.GetByIdAsync(facultyId);
-            if (faculty == null)
-                return new ApiResponse<string> { Success = false, Message = ErrorMessages.FACULTY_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
-
-            var user = await _userRepository.GetByIdAsync(faculty.UserId);
-            if (user == null)
-                return new ApiResponse<string> { Success = false, Message = ErrorMessages.USER_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
-
-            var fileUrlPath = await SaveProfilePictureAsync(file);
-            user.ProfilePicture = fileUrlPath;
-            await _userRepository.UpdateAsync(user);
-
-            return new ApiResponse<string> { Success = true, Data = fileUrlPath, Message = "Profile picture updated successfully.", StatusCode = (int)HttpStatusCode.OK };
         }
 
         private async Task<string> SaveProfilePictureAsync(IFormFile file)

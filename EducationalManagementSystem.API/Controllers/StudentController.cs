@@ -19,16 +19,8 @@ namespace EducationalManagementSystem.API.Controllers
             _studentService = studentService;
         }
 
-        [HttpPost]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
-        public async Task<IActionResult> CreateStudent([FromForm] CreateStudentDto request)
-        {
-            var result = await _studentService.CreateStudentAsync(request);
-            return StatusCode(result.StatusCode, result);
-        }
-
         [HttpGet]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
         public async Task<IActionResult> GetAllStudents([FromQuery] PaginationFilter filter)
         {
             var result = await _studentService.GetAllStudentsAsync(filter);
@@ -36,18 +28,34 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
         public async Task<IActionResult> GetStudentById(int id)
         {
             var result = await _studentService.GetStudentByIdAsync(id);
             return StatusCode(result.StatusCode, result);
         }
 
+        [HttpPost]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        public async Task<IActionResult> CreateStudent([FromForm] CreateStudentDto request)
+        {
+            var result = await _studentService.CreateStudentAsync(request);
+            return StatusCode(result.StatusCode, result);
+        }
+        
         [HttpPut("{id}")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
         public async Task<IActionResult> UpdateStudent(int id, UpdateStudentDto request)
         {
             var result = await _studentService.UpdateStudentAsync(id, request);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpPut("{id}/account")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        public async Task<IActionResult> UpdateStudentAccount(int id, [FromBody] UpdateStudentAccountDto request)
+        {
+            var result = await _studentService.UpdateStudentAccountAsync(id, request);
             return StatusCode(result.StatusCode, result);
         }
 
@@ -60,7 +68,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("bulk-upload")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
         public async Task<IActionResult> BulkUploadStudents(IFormFile file)
         {
             var result = await _studentService.BulkUploadStudentsAsync(file);

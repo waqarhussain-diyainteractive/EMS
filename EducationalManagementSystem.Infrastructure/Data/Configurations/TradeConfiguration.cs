@@ -21,11 +21,6 @@ namespace EducationalManagementSystem.Infrastructure.Data.Configurations
                 .IsUnique();
 
             // Relationships
-            builder.HasMany(t => t.TradeBatches)
-                .WithOne(tb => tb.Trade)
-                .HasForeignKey(tb => tb.TradeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             builder.HasMany(t => t.FacultyTrades)
                 .WithOne(ft => ft.Trade)
                 .HasForeignKey(ft => ft.TradeId)

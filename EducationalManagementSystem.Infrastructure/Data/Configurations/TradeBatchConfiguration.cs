@@ -14,10 +14,14 @@ namespace EducationalManagementSystem.Infrastructure.Data.Configurations
                 .IsRequired()
                 .HasMaxLength(50);
 
-            builder.HasIndex(tb => new { tb.TradeId, tb.BatchNumber })
-                .IsUnique();
+            builder.HasIndex(tb => new { tb.ExaminationBoardTradeId, tb.BatchNumber, tb.Session }).IsUnique();
 
             // Relationships
+            builder.HasOne(tb => tb.ExaminationBoardTrade)
+                .WithMany()
+                .HasForeignKey(tb => tb.ExaminationBoardTradeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasMany(tb => tb.StudentTrades)
                 .WithOne(st => st.TradeBatch)
                 .HasForeignKey(st => st.TradeBatchId)

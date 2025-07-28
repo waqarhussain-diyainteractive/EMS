@@ -32,8 +32,9 @@ namespace EducationalManagementSystem.Shared.DTOs.Student
 
         [Required]
         public string FatherName { get; set; } = string.Empty;
+        [Required]
 
-        public string? FatherCNIC { get; set; }
+        public string FatherCNIC { get; set; } = string.Empty;
 
         public string? FatherPhoneNumber { get; set; }
 
@@ -43,9 +44,6 @@ namespace EducationalManagementSystem.Shared.DTOs.Student
 
         [Required]
         public string Address { get; set; } = string.Empty;
-
-        [Required]
-        public Session Session { get; set; }
 
         [Required]
         public StudentStatus Status { get; set; }

@@ -717,6 +717,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Comments")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
@@ -746,17 +747,14 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.Property<int>("OverallRating")
                         .HasColumnType("int");
 
-                    b.Property<int>("StudentProfileId")
+                    b.Property<int?>("StudentProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudentTradeId")
                         .HasColumnType("int");
 
                     b.Property<string>("Suggestions")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("TradeBatchId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TradeId")
-                        .HasColumnType("int");
 
                     b.Property<int>("TrainingQualityRating")
                         .HasColumnType("int");
@@ -769,11 +767,9 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TradeBatchId");
+                    b.HasIndex("StudentProfileId");
 
-                    b.HasIndex("TradeId");
-
-                    b.HasIndex("StudentProfileId", "TradeId", "TradeBatchId")
+                    b.HasIndex("StudentTradeId")
                         .IsUnique();
 
                     b.ToTable("StudentFeedbacks");
@@ -859,9 +855,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
 
                     b.Property<string>("Qualification")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("Session")
-                        .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -1109,10 +1102,16 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("ExaminationBoardTradeId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<int?>("MaxStudents")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Session")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("StartDate")
@@ -1121,7 +1120,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<int>("TradeId")
+                    b.Property<int?>("TradeId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -1132,7 +1131,9 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TradeId", "BatchNumber")
+                    b.HasIndex("TradeId");
+
+                    b.HasIndex("ExaminationBoardTradeId", "BatchNumber", "Session")
                         .IsUnique();
 
                     b.ToTable("TradeBatches");
@@ -1294,7 +1295,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "/AJ85zaFMQ05VejF/gXpyxBNoqIAD+V9OcxSoA7BmF19kY2EmKeXltx8lXx46rcH",
+                            PasswordHash = "q+UdFwb0qEWXEObta8YsRLpvUvP79s9zMylNK+qyQiA3SxRHxhV/iWKdWtg/xCvl",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });
@@ -1414,29 +1415,17 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.StudentFeedback", b =>
                 {
-                    b.HasOne("EducationalManagementSystem.Domain.Entities.StudentProfile", "StudentProfile")
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.StudentProfile", null)
                         .WithMany("StudentFeedbacks")
-                        .HasForeignKey("StudentProfileId")
+                        .HasForeignKey("StudentProfileId");
+
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.StudentTrade", "StudentTrade")
+                        .WithMany()
+                        .HasForeignKey("StudentTradeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("EducationalManagementSystem.Domain.Entities.TradeBatch", "TradeBatch")
-                        .WithMany()
-                        .HasForeignKey("TradeBatchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("EducationalManagementSystem.Domain.Entities.Trade", "Trade")
-                        .WithMany()
-                        .HasForeignKey("TradeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("StudentProfile");
-
-                    b.Navigation("Trade");
-
-                    b.Navigation("TradeBatch");
+                    b.Navigation("StudentTrade");
                 });
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.StudentProfile", b =>
@@ -1471,13 +1460,17 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.TradeBatch", b =>
                 {
-                    b.HasOne("EducationalManagementSystem.Domain.Entities.Trade", "Trade")
-                        .WithMany("TradeBatches")
-                        .HasForeignKey("TradeId")
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.ExaminationBoardTrade", "ExaminationBoardTrade")
+                        .WithMany()
+                        .HasForeignKey("ExaminationBoardTradeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Trade");
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.Trade", null)
+                        .WithMany("TradeBatches")
+                        .HasForeignKey("TradeId");
+
+                    b.Navigation("ExaminationBoardTrade");
                 });
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.TradeConsumable", b =>

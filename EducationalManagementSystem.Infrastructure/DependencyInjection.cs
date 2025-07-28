@@ -19,6 +19,10 @@ namespace EducationalManagementSystem.Infrastructure
             services.AddScoped<ITradeRepository, TradeRepository>();
             services.AddScoped<IExaminationBoardRepository, ExaminationBoardRepository>();
             services.AddScoped<IExaminationBoardTradeRepository, ExaminationBoardTradeRepository>();
+            services.AddScoped<ITradeBatchRepository, TradeBatchRepository>();
+            services.AddScoped<IFeeTransactionRepository, FeeTransactionRepository>();
+            services.AddScoped<IStudentFeedbackRepository, StudentFeedbackRepository>();
+            services.AddScoped<IStudentTradeRepository, StudentTradeRepository>();
 
             // Register Services
             services.AddScoped<IAuthService, AuthService>();
@@ -30,6 +34,9 @@ namespace EducationalManagementSystem.Infrastructure
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ITradeService, TradeService>();
             services.AddScoped<IExaminationBoardService, ExaminationBoardService>();
+            services.AddScoped<ITradeBatchService, TradeBatchService>(); 
+            services.AddScoped<IFeeService, FeeService>();
+            services.AddScoped<IStudentFeedbackService, StudentFeedbackService>();
 
             return services;
         }

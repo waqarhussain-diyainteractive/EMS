@@ -21,14 +21,6 @@ namespace EducationalManagementSystem.API.Controllers
 
         // --- Admin Endpoints (For SuperAdmin and Admin roles) ---
 
-        [HttpPost]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
-        public async Task<IActionResult> CreateFaculty([FromForm] CreateFacultyDto request)
-        {
-            var result = await _facultyService.CreateFacultyAsync(request);
-            return StatusCode(result.StatusCode, result);
-        }
-
         [HttpGet]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
         public async Task<IActionResult> GetAllFaculty([FromQuery] PaginationFilter filter)
@@ -45,19 +37,19 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
-        [HttpPut("{id}")]
+        [HttpPost]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
-        public async Task<IActionResult> UpdateFaculty(int id, [FromBody] UpdateFacultyDto request)
+        public async Task<IActionResult> CreateFaculty([FromForm] CreateFacultyDto request)
         {
-            var result = await _facultyService.UpdateFacultyAsync(id, request);
+            var result = await _facultyService.CreateFacultyAsync(request);
             return StatusCode(result.StatusCode, result);
         }
-
-        [HttpPost("{id}/profile-picture")]
+        
+        [HttpPut("{id}")]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
-        public async Task<IActionResult> UploadFacultyProfilePicture(int id, IFormFile file)
+        public async Task<IActionResult> UpdateFaculty(int id, [FromForm] UpdateFacultyDto request)
         {
-            var result = await _facultyService.UploadFacultyProfilePictureAsync(id, file);
+            var result = await _facultyService.UpdateFacultyAsync(id, request);
             return StatusCode(result.StatusCode, result);
         }
 

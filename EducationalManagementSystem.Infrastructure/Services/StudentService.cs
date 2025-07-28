@@ -1,5 +1,4 @@
 ﻿using ClosedXML.Excel;
-using DocumentFormat.OpenXml.Wordprocessing;
 using EducationalManagementSystem.Application.IRepositories;
 using EducationalManagementSystem.Application.Services;
 using EducationalManagementSystem.Application.Utils;
@@ -14,7 +13,6 @@ using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using System.Net;
-using System.Security.Claims;
 using System.Text.RegularExpressions;
 
 namespace EducationalManagementSystem.Infrastructure.Services
@@ -24,101 +22,18 @@ namespace EducationalManagementSystem.Infrastructure.Services
         private readonly IStudentUserRepository _studentUserRepository;
         private readonly IStudentProfileRepository _studentProfileRepository;
         private readonly IWebHostEnvironment _webHostEnvironment;
-        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly ApplicationDbContext _context;
 
         public StudentService(
             IStudentUserRepository studentUserRepository,
             IStudentProfileRepository studentProfileRepository,
             IWebHostEnvironment webHostEnvironment,
-            IHttpContextAccessor httpContextAccessor,
             ApplicationDbContext context)
         {
             _studentUserRepository = studentUserRepository;
             _studentProfileRepository = studentProfileRepository;
             _webHostEnvironment = webHostEnvironment;
-            _httpContextAccessor = httpContextAccessor;
             _context = context;
-        }
-
-        public async Task<ApiResponse<StudentDto>> CreateStudentAsync(CreateStudentDto request)
-        {
-            // Auto-generate email if not provided
-            if (string.IsNullOrWhiteSpace(request.Email))
-            {
-                var sanitizedName = Regex.Replace(request.Name.ToLower(), @"\s+", ".");
-                request.Email = $"{sanitizedName}@mailinator.com";
-            }
-            // Use phone number as password if not provided
-            if (string.IsNullOrWhiteSpace(request.Password))
-            {
-                request.Password = request.PhoneNumber;
-            }
-
-            if (!await _studentUserRepository.IsEmailUniqueAsync(request.Email))
-                return new ApiResponse<StudentDto> { Success = false, Message = ErrorMessages.EMAIL_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
-            if (!await _studentUserRepository.IsPhoneNumberUniqueAsync(request.PhoneNumber))
-                return new ApiResponse<StudentDto> { Success = false, Message = ErrorMessages.PHONE_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
-            if (!await _studentProfileRepository.IsCNICUniqueAsync(request.CNIC))
-                return new ApiResponse<StudentDto> { Success = false, Message = "A student with this CNIC already exists.", StatusCode = (int)HttpStatusCode.BadRequest };
-
-            using var transaction = await _context.Database.BeginTransactionAsync();
-            try
-            {
-                var studentUser = new StudentUser
-                {
-                    Email = request.Email,
-                    PhoneNumber = request.PhoneNumber,
-                    PasswordHash = PasswordHasher.Hash(request.Password),
-                    IsActive = false,
-                    IsPhoneVerified = false
-                };
-                if (request.ProfilePicture != null)
-                {
-                    studentUser.ProfilePicture = await SaveProfilePictureAsync(request.ProfilePicture);
-                }
-                _context.StudentUsers.Add(studentUser);
-                await _context.SaveChangesAsync();
-
-                var studentProfile = new StudentProfile
-                {
-                    StudentUserId = studentUser.Id,
-                    Name = request.Name,
-                    CNIC = request.CNIC,
-                    NicIssueDate = request.DatofIssue,
-                    DateOfBirth = request.DateOfBirth,
-                    PlaceOfBirth = request.PlaceOfBirth,
-                    Gender = request.Gender,
-                    Qualification = request.Qualification,
-                    LastSchoolAttended = request.LastSchoolAttended,
-                    FatherName = request.FatherName,
-                    FatherCNIC = request.FatherCNIC,
-                    FatherPhoneNumber = request.FatherPhoneNumber,
-                    FatherProfession = request.FatherProfession,
-                    FatherWorkAddress = request.FatherWorkAddress,
-                    Address = request.Address,
-                    Session = request.Session,
-                    EnrollmentDate = DateTime.UtcNow
-                };
-                _context.StudentProfiles.Add(studentProfile);
-                await _context.SaveChangesAsync();
-
-                await transaction.CommitAsync();
-
-                var fullProfile = await _studentProfileRepository.GetStudentByIdWithUserAsync(studentProfile.Id);
-                return new ApiResponse<StudentDto>
-                {
-                    Success = true,
-                    Data = MapStudentToDto(fullProfile!),
-                    Message = "Student registered successfully. Account is inactive until admission fee is paid.",
-                    StatusCode = (int)HttpStatusCode.Created
-                };
-            }
-            catch (Exception ex)
-            {
-                await transaction.RollbackAsync();
-                return new ApiResponse<StudentDto> { Success = false, Message = $"An error occurred: {ex.Message}", StatusCode = (int)HttpStatusCode.InternalServerError };
-            }
         }
 
         public async Task<ApiResponse<List<StudentDto>>> GetAllStudentsAsync(PaginationFilter filter)
@@ -136,6 +51,118 @@ namespace EducationalManagementSystem.Infrastructure.Services
             if (student == null)
                 return new ApiResponse<StudentDto> { Success = false, Message = ErrorMessages.STUDENT_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
             return new ApiResponse<StudentDto> { Success = true, Data = MapStudentToDto(student), StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        public async Task<ApiResponse<StudentDto>> CreateStudentAsync(CreateStudentDto request)
+        {
+            // Auto-generate credentials if not provided
+            if (string.IsNullOrWhiteSpace(request.Email))
+            {
+                var sanitizedName = Regex.Replace(request.Name.ToLower(), @"\s+", ".");
+                // Add a random element to ensure uniqueness for common names
+                request.Email = $"{sanitizedName}.{Guid.NewGuid().ToString("N").Substring(0, 5)}@mailinator.com";
+            }
+            if (string.IsNullOrWhiteSpace(request.Password))
+            {
+                request.Password = request.PhoneNumber;
+            }
+
+            // --- Validation ---
+            if (!await _studentUserRepository.IsEmailUniqueAsync(request.Email))
+                return new ApiResponse<StudentDto> { Success = false, Message = ErrorMessages.EMAIL_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
+            if (!await _studentUserRepository.IsPhoneNumberUniqueAsync(request.PhoneNumber))
+                return new ApiResponse<StudentDto> { Success = false, Message = ErrorMessages.PHONE_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
+            if (!await _studentProfileRepository.IsCNICUniqueAsync(request.CNIC))
+                return new ApiResponse<StudentDto> { Success = false, Message = "A student with this CNIC already exists.", StatusCode = (int)HttpStatusCode.BadRequest };
+            if (request.TradeBatchIds == null || !request.TradeBatchIds.Any())
+                return new ApiResponse<StudentDto> { Success = false, Message = "At least one trade batch must be selected for enrollment.", StatusCode = (int)HttpStatusCode.BadRequest };
+
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                // Step 1: Create the StudentUser
+                var studentUser = new StudentUser
+                {
+                    Email = request.Email,
+                    PhoneNumber = request.PhoneNumber,
+                    PasswordHash = PasswordHasher.Hash(request.Password),
+                    IsActive = false, // Inactive until fee payment
+                    IsPhoneVerified = false
+                };
+                if (request.ProfilePicture != null)
+                {
+                    studentUser.ProfilePicture = await SaveProfilePictureAsync(request.ProfilePicture);
+                }
+                _context.StudentUsers.Add(studentUser);
+                await _context.SaveChangesAsync();
+
+                // Step 2: Create the StudentProfile
+                var studentProfile = new StudentProfile
+                {
+                    StudentUserId = studentUser.Id,
+                    Name = request.Name,
+                    CNIC = request.CNIC,
+                    NicIssueDate = request.DatofIssue,
+                    DateOfBirth = request.DateOfBirth,
+                    PlaceOfBirth = request.PlaceOfBirth,
+                    Gender = request.Gender,
+                    Qualification = request.Qualification,
+                    LastSchoolAttended = request.LastSchoolAttended,
+                    FatherName = request.FatherName,
+                    FatherCNIC = request.FatherCNIC,
+                    FatherPhoneNumber = request.FatherPhoneNumber,
+                    FatherProfession = request.FatherProfession,
+                    FatherWorkAddress = request.FatherWorkAddress,
+                    Address = request.Address,
+                    EnrollmentDate = DateTime.UtcNow,
+                    Status = StudentStatus.Pending
+                };
+                _context.StudentProfiles.Add(studentProfile);
+                await _context.SaveChangesAsync();
+
+                // Step 3: Process Enrollments
+                foreach (var batchId in request.TradeBatchIds.Distinct()) // Use Distinct to prevent duplicate enrollments
+                {
+                    var tradeBatch = await _context.TradeBatches.FindAsync(batchId);
+                    if (tradeBatch == null)
+                    {
+                        await transaction.RollbackAsync();
+                        return new ApiResponse<StudentDto> { Success = false, Message = $"Trade Batch with ID {batchId} not found.", StatusCode = (int)HttpStatusCode.NotFound };
+                    }
+                    if (tradeBatch.CurrentStudents >= tradeBatch.MaxStudents)
+                    {
+                        await transaction.RollbackAsync();
+                        return new ApiResponse<StudentDto> { Success = false, Message = $"Batch '{tradeBatch.BatchNumber}' is full.", StatusCode = (int)HttpStatusCode.BadRequest };
+                    }
+
+                    var enrollment = new StudentTrade
+                    {
+                        StudentProfileId = studentProfile.Id,
+                        TradeBatchId = batchId,
+                        EnrollmentDate = DateTime.UtcNow,
+                        IsActive = true
+                    };
+                    _context.StudentTrades.Add(enrollment);
+                    tradeBatch.CurrentStudents++;
+                }
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                var fullProfile = await _studentProfileRepository.GetStudentByIdWithUserAsync(studentProfile.Id);
+                return new ApiResponse<StudentDto>
+                {
+                    Success = true,
+                    Data = MapStudentToDto(fullProfile!),
+                    Message = "Student registered and enrolled successfully. Account is inactive until admission fee is paid.",
+                    StatusCode = (int)HttpStatusCode.Created
+                };
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return new ApiResponse<StudentDto> { Success = false, Message = $"An error occurred: {ex.Message}", StatusCode = (int)HttpStatusCode.InternalServerError };
+            }
         }
 
         public async Task<ApiResponse<StudentDto>> UpdateStudentAsync(int id, UpdateStudentDto request)
@@ -176,24 +203,24 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return new ApiResponse { Success = true, Message = "Student deactivated and profile deleted.", StatusCode = (int)HttpStatusCode.OK };
         }
 
-        public async Task<ApiResponse<string>> UploadProfilePictureAsync(IFormFile file)
+        public async Task<ApiResponse<StudentDto>> UpdateStudentAccountAsync(int studentProfileId, UpdateStudentAccountDto request)
         {
-            var currentUserId = GetCurrentStudentUserId();
-            if (currentUserId == null)
-                return new ApiResponse<string> { Success = false, Message = "Invalid user token.", StatusCode = (int)HttpStatusCode.Unauthorized };
+            var profile = await _studentProfileRepository.GetStudentByIdWithUserAsync(studentProfileId);
+            if (profile == null)
+                return new ApiResponse<StudentDto> { Success = false, Message = ErrorMessages.STUDENT_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
 
-            var studentUser = await _studentUserRepository.GetByIdAsync(currentUserId.Value);
-            if (studentUser == null)
-                return new ApiResponse<string> { Success = false, Message = ErrorMessages.USER_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+            var user = profile.StudentUser;
+            if (user.Email != request.Email && !await _studentUserRepository.IsEmailUniqueAsync(request.Email))
+                return new ApiResponse<StudentDto> { Success = false, Message = ErrorMessages.EMAIL_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
+            if (user.PhoneNumber != request.PhoneNumber && !await _studentUserRepository.IsPhoneNumberUniqueAsync(request.PhoneNumber))
+                return new ApiResponse<StudentDto> { Success = false, Message = ErrorMessages.PHONE_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
 
-            if (!studentUser.IsActive)
-                return new ApiResponse<string> { Success = false, Message = "Your account is deactivated.", StatusCode = (int)HttpStatusCode.Forbidden };
+            user.Email = request.Email;
+            user.PhoneNumber = request.PhoneNumber;
+            user.IsActive = request.IsActive;
 
-            var fileUrlPath = await SaveProfilePictureAsync(file);
-            studentUser.ProfilePicture = fileUrlPath;
-            await _studentUserRepository.UpdateAsync(studentUser);
-
-            return new ApiResponse<string> { Success = true, Data = fileUrlPath, Message = "Profile picture updated successfully.", StatusCode = (int)HttpStatusCode.OK };
+            await _studentUserRepository.UpdateAsync(user);
+            return new ApiResponse<StudentDto> { Success = true, Data = MapStudentToDto(profile), Message = "Student account updated successfully.", StatusCode = (int)HttpStatusCode.OK };
         }
 
         public async Task<ApiResponse<BulkUploadResponseDto>> BulkUploadStudentsAsync(IFormFile file)
@@ -262,7 +289,6 @@ namespace EducationalManagementSystem.Infrastructure.Services
                                 FatherProfession = row.Cell(13).GetValue<string>(),
                                 FatherWorkAddress = row.Cell(14).GetValue<string>(),
                                 Address = row.Cell(15).GetValue<string>(),
-                                Session = (Session)row.Cell(16).GetValue<int>(),
                                 EnrollmentDate = DateTime.UtcNow,
                                 Status = StudentStatus.Pending
                             };
@@ -315,14 +341,6 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return $"/images/profiles/{uniqueFileName}";
         }
 
-        private int? GetCurrentStudentUserId()
-        {
-            var userType = _httpContextAccessor.HttpContext?.User?.FindFirstValue("userType");
-            if (userType != "Student") return null;
-            var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
-            return int.TryParse(userIdClaim, out var userId) ? userId : null;
-        }
-
         private StudentDto MapStudentToDto(StudentProfile profile)
         {
             return new StudentDto
@@ -331,22 +349,31 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 Name = profile.Name,
                 GRNumber = profile.GRNumber,
                 CNIC = profile.CNIC,
-                DateOfBirth = profile.DateOfBirth,
-                Gender = profile.Gender,
-                FatherName = profile.FatherName,
-                Address = profile.Address,
-                Qualification = profile.Qualification,
-                EnrollmentDate = profile.EnrollmentDate,
-                Status = profile.Status,
-                IsFeePaid = profile.IsFeePaid,
-                Session = profile.Session,
                 NicIssueDate = profile.NicIssueDate,
+                DateOfBirth = profile.DateOfBirth,
                 PlaceOfBirth = profile.PlaceOfBirth,
+                Gender = profile.Gender,
+                Qualification = profile.Qualification,
                 LastSchoolAttended = profile.LastSchoolAttended,
+                FatherName = profile.FatherName,
                 FatherCNIC = profile.FatherCNIC,
                 FatherPhoneNumber = profile.FatherPhoneNumber,
                 FatherProfession = profile.FatherProfession,
                 FatherWorkAddress = profile.FatherWorkAddress,
+                Address = profile.Address,
+                EnrollmentDate = profile.EnrollmentDate,
+                IsFeePaid = profile.IsFeePaid,
+                Status = profile.Status,
+                Enrollments = profile.StudentTrades?.Select(st => new StudentTradeDto
+                {
+                    EnrollmentId = st.Id,
+                    TradeName = st.TradeBatch.ExaminationBoardTrade.Trade.Name,
+                    BoardName = st.TradeBatch.ExaminationBoardTrade.ExaminationBoard.Name,
+                    BatchNumber = st.TradeBatch.BatchNumber,
+                    Session = st.TradeBatch.Session,
+                    EnrollmentDate = st.EnrollmentDate,
+                    IsActive = st.IsActive
+                }).ToList() ?? new List<StudentTradeDto>(),
                 User = new UserDto
                 {
                     Id = profile.StudentUser.Id,

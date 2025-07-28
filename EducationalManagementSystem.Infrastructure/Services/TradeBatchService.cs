@@ -1,0 +1,108 @@
+﻿using EducationalManagementSystem.Application.IRepositories;
+using EducationalManagementSystem.Application.Services;
+using EducationalManagementSystem.Domain.Entities;
+using EducationalManagementSystem.Shared.Constants;
+using EducationalManagementSystem.Shared.DTOs.TradeBatch;
+using EducationalManagementSystem.Shared.Models;
+using System.Net;
+
+namespace EducationalManagementSystem.Infrastructure.Services
+{
+    public class TradeBatchService : ITradeBatchService
+    {
+        private readonly ITradeBatchRepository _batchRepository;
+        private readonly IExaminationBoardTradeRepository _boardTradeRepository;
+
+        public TradeBatchService(ITradeBatchRepository batchRepository, IExaminationBoardTradeRepository boardTradeRepository)
+        {
+            _batchRepository = batchRepository;
+            _boardTradeRepository = boardTradeRepository;
+        }
+
+        public async Task<ApiResponse<TradeBatchDto>> CreateBatchAsync(CreateTradeBatchDto request)
+        {
+            var boardTrade = await _boardTradeRepository.GetByIdAsync(request.ExaminationBoardTradeId);
+            if (boardTrade == null)
+                return new ApiResponse<TradeBatchDto> { Success = false, Message = "The specified Trade and Board combination does not exist.", StatusCode = (int)HttpStatusCode.NotFound };
+
+            var batch = new TradeBatch
+            {
+                ExaminationBoardTradeId = request.ExaminationBoardTradeId,
+                BatchNumber = request.BatchNumber,
+                Session = request.Session,
+                StartDate = request.StartDate,
+                EndDate = request.EndDate,
+                MaxStudents = request.MaxStudents,
+                Status = request.Status
+            };
+
+            await _batchRepository.AddAsync(batch);
+            var newBatch = await _batchRepository.GetBatchByIdWithDetailsAsync(batch.Id);
+            return new ApiResponse<TradeBatchDto> { Success = true, Data = MapBatchToDto(newBatch!), Message = SuccessMessages.CREATED_SUCCESS, StatusCode = (int)HttpStatusCode.Created };
+        }
+
+        public async Task<ApiResponse<List<TradeBatchDto>>> GetAllBatchesAsync()
+        {
+            var batches = await _batchRepository.GetAllBatchesWithDetailsAsync();
+            return new ApiResponse<List<TradeBatchDto>> { Success = true, Data = batches.Select(MapBatchToDto).ToList(), StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        public async Task<ApiResponse<TradeBatchDto>> GetBatchByIdAsync(int id)
+        {
+            var batch = await _batchRepository.GetBatchByIdWithDetailsAsync(id);
+            if (batch == null)
+                return new ApiResponse<TradeBatchDto> { Success = false, Message = ErrorMessages.BATCH_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+            return new ApiResponse<TradeBatchDto> { Success = true, Data = MapBatchToDto(batch), StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        public async Task<ApiResponse<TradeBatchDto>> UpdateBatchAsync(int id, UpdateTradeBatchDto request)
+        {
+            var batch = await _batchRepository.GetByIdAsync(id);
+            if (batch == null)
+                return new ApiResponse<TradeBatchDto> { Success = false, Message = ErrorMessages.BATCH_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+
+            batch.BatchNumber = request.BatchNumber;
+            batch.Session = request.Session;
+            batch.StartDate = request.StartDate;
+            batch.EndDate = request.EndDate;
+            batch.MaxStudents = request.MaxStudents;
+            batch.Status = request.Status;
+
+            await _batchRepository.UpdateAsync(batch);
+            var updatedBatch = await _batchRepository.GetBatchByIdWithDetailsAsync(id);
+            return new ApiResponse<TradeBatchDto> { Success = true, Data = MapBatchToDto(updatedBatch!), Message = SuccessMessages.UPDATED_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        public async Task<ApiResponse> DeleteBatchAsync(int id)
+        {
+            var batch = await _batchRepository.GetByIdAsync(id);
+            if (batch == null)
+                return new ApiResponse { Success = false, Message = ErrorMessages.BATCH_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+
+            if (batch.CurrentStudents > 0)
+                return new ApiResponse { Success = false, Message = "Cannot delete a batch with enrolled students.", StatusCode = (int)HttpStatusCode.BadRequest };
+
+            await _batchRepository.DeleteAsync(batch);
+            return new ApiResponse { Success = true, Message = SuccessMessages.DELETED_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        private TradeBatchDto MapBatchToDto(TradeBatch batch)
+        {
+            return new TradeBatchDto
+            {
+                Id = batch.Id,
+                BatchNumber = batch.BatchNumber,
+                Session = batch.Session,
+                StartDate = batch.StartDate,
+                EndDate = batch.EndDate,
+                MaxStudents = batch.MaxStudents,
+                CurrentStudents = batch.CurrentStudents,
+                Status = batch.Status,
+                ExaminationBoardTradeId = batch.ExaminationBoardTradeId,
+                TradeName = batch.ExaminationBoardTrade.Trade.Name,
+                BoardName = batch.ExaminationBoardTrade.ExaminationBoard.Name,
+                DurationInMonths = batch.ExaminationBoardTrade.DurationInMonths
+            };
+        }
+    }
+}

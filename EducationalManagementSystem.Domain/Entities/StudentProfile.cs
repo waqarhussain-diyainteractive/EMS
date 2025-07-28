@@ -22,7 +22,6 @@ namespace EducationalManagementSystem.Domain.Entities
         public string? FatherWorkAddress { get; set; }
         public string? Address { get; set; }
         public DateTime? EnrollmentDate { get; set; }
-        public Session? Session { get; set; }
         public bool? IsFeePaid { get; set; } = false;
         public StudentStatus Status { get; set; } = StudentStatus.Pending;
 
