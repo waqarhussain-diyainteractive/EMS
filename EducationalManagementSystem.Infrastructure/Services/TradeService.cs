@@ -2,6 +2,7 @@
 using EducationalManagementSystem.Application.Services;
 using EducationalManagementSystem.Domain.Entities;
 using EducationalManagementSystem.Shared.Constants;
+using EducationalManagementSystem.Shared.DTOs.Consumable;
 using EducationalManagementSystem.Shared.DTOs.Trade;
 using EducationalManagementSystem.Shared.Models;
 using System.Net;
@@ -11,10 +12,17 @@ namespace EducationalManagementSystem.Infrastructure.Services
     public class TradeService : ITradeService
     {
         private readonly ITradeRepository _tradeRepository;
+        private readonly ITradeConsumableRepository _tradeConsumableRepository;
+        private readonly IConsumableRepository _consumableRepository;
 
-        public TradeService(ITradeRepository tradeRepository)
+        public TradeService(
+            ITradeRepository tradeRepository,
+            ITradeConsumableRepository tradeConsumableRepository,
+            IConsumableRepository consumableRepository)
         {
             _tradeRepository = tradeRepository;
+            _tradeConsumableRepository = tradeConsumableRepository;
+            _consumableRepository = consumableRepository;
         }
 
         public async Task<ApiResponse<TradeDto>> CreateTradeAsync(CreateTradeDto request)
@@ -81,6 +89,35 @@ namespace EducationalManagementSystem.Infrastructure.Services
             await _tradeRepository.DeleteAsync(trade);
             return new ApiResponse { Success = true, Message = SuccessMessages.DELETED_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
         }
+
+        public async Task<ApiResponse<TradeConsumable>> AssignConsumableToTradeAsync(int tradeId, AssignConsumableToTradeDto request)
+        {
+            // --- FIX: Add full validation logic ---
+            var trade = await _tradeRepository.GetByIdAsync(tradeId);
+            if (trade == null)
+                return new ApiResponse<TradeConsumable> { Success = false, Message = ErrorMessages.TRADE_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+
+            var consumable = await _consumableRepository.GetByIdAsync(request.ConsumableId);
+            if (consumable == null)
+                return new ApiResponse<TradeConsumable> { Success = false, Message = "Consumable not found.", StatusCode = (int)HttpStatusCode.NotFound };
+
+            var existingLink = (await _tradeConsumableRepository.FindAsync(tc => tc.TradeId == tradeId && tc.ConsumableId == request.ConsumableId)).FirstOrDefault();
+            if (existingLink != null)
+                return new ApiResponse<TradeConsumable> { Success = false, Message = "This consumable is already assigned to this trade.", StatusCode = (int)HttpStatusCode.BadRequest };
+            // --- END OF FIX ---
+
+            var tradeConsumable = new TradeConsumable
+            {
+                TradeId = tradeId,
+                ConsumableId = request.ConsumableId,
+                RequiredQuantity = request.RequiredQuantity,
+                IsActive = true
+            };
+
+            var created = await _tradeConsumableRepository.AddAsync(tradeConsumable);
+            return new ApiResponse<TradeConsumable> { Success = true, Data = created, Message = "Consumable assigned to trade successfully.", StatusCode = (int)HttpStatusCode.Created };
+        }
+
 
         private TradeDto MapTradeToDto(Trade trade) => new TradeDto
         {

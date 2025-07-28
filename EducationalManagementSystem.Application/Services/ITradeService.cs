@@ -1,4 +1,6 @@
-﻿using EducationalManagementSystem.Shared.DTOs.Trade;
+﻿using EducationalManagementSystem.Domain.Entities;
+using EducationalManagementSystem.Shared.DTOs.Consumable;
+using EducationalManagementSystem.Shared.DTOs.Trade;
 using EducationalManagementSystem.Shared.Models;
 
 namespace EducationalManagementSystem.Application.Services
@@ -10,5 +12,6 @@ namespace EducationalManagementSystem.Application.Services
         Task<ApiResponse<TradeDto>> GetTradeByIdAsync(int id);
         Task<ApiResponse<TradeDto>> UpdateTradeAsync(int id, UpdateTradeDto request);
         Task<ApiResponse> DeleteTradeAsync(int id);
+        Task<ApiResponse<TradeConsumable>> AssignConsumableToTradeAsync(int tradeId, AssignConsumableToTradeDto request);
     }
 }

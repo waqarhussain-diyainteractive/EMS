@@ -1295,7 +1295,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "q+UdFwb0qEWXEObta8YsRLpvUvP79s9zMylNK+qyQiA3SxRHxhV/iWKdWtg/xCvl",
+                            PasswordHash = "Uz/oa+gslDEX3xRn9B6ItYexzS+mC4DZzxiCFi7PQUUFhLfjwcLscdyfkgNZsMJx",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });
