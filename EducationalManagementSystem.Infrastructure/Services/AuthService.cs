@@ -50,6 +50,32 @@ namespace EducationalManagementSystem.Infrastructure.Services
             _context = context;
         }
 
+        public async Task<ApiResponse> CheckUserExistsAsync(RequestOtpDto request)
+        {
+            bool isEmail = IsValidEmail(request.EmailOrPhone);
+
+            // Check both user tables, including soft-deleted ones for a comprehensive check
+            var user = isEmail
+                ? (object)await _userRepository.GetUserByEmailEvenIfDeletedAsync(request.EmailOrPhone)
+                : await _userRepository.GetUserByPhoneEvenIfDeletedAsync(request.EmailOrPhone);
+
+            if (user == null)
+            {
+                var studentUser = isEmail
+                    ? await _studentUserRepository.GetUserByEmailEvenIfDeletedAsync(request.EmailOrPhone)
+                    : await _studentUserRepository.GetUserByPhoneEvenIfDeletedAsync(request.EmailOrPhone);
+
+                if (studentUser == null)
+                {
+                    return new ApiResponse { Success = false, Message = "No account found with this email or phone number.", StatusCode = (int)HttpStatusCode.NotFound };
+                }
+            }
+
+            // If a user (staff or student) was found, return success.
+            // We don't give away any more information than necessary.
+            return new ApiResponse { Success = true, StatusCode = (int)HttpStatusCode.OK };
+        }
+
         public async Task<ApiResponse<AuthResponseDto>> LoginAsync(LoginRequestDto request)
         {
             bool isEmail = IsValidEmail(request.EmailOrPhone);

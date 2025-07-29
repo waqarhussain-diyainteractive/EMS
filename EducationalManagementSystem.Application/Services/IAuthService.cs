@@ -5,6 +5,7 @@ namespace EducationalManagementSystem.Application.Services
 {
     public interface IAuthService
     {
+        Task<ApiResponse> CheckUserExistsAsync(RequestOtpDto request);
         Task<ApiResponse<AuthResponseDto>> LoginAsync(LoginRequestDto request);
         Task<ApiResponse<AuthResponseDto>> RefreshTokenAsync(RefreshTokenRequestDto request);
         Task<ApiResponse> RequestPasswordResetAsync(RequestOtpDto request);

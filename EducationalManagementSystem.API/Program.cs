@@ -10,6 +10,19 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// --- ADD THIS CORS POLICY ---
+var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: MyAllowSpecificOrigins,
+                      policy =>
+                      {
+                          policy.WithOrigins("http://localhost:5173") // Your React app's URL
+                                .AllowAnyHeader()
+                                .AllowAnyMethod();
+                      });
+});
+
 // === 1. Add and Validate Settings ===
 builder.Services.AddOptions<JwtSettings>()
     .Bind(builder.Configuration.GetSection(JwtSettings.SectionName))
@@ -87,6 +100,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+// This must be placed after UseHttpsRedirection and before UseAuthentication
+app.UseCors(MyAllowSpecificOrigins);
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();

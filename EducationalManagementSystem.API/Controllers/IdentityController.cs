@@ -16,6 +16,14 @@ namespace EducationalManagementSystem.API.Controllers
             _authService = authService;
         }
 
+        [HttpPost("check-user")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CheckUserExists(RequestOtpDto request)
+        {
+            var result = await _authService.CheckUserExistsAsync(request);
+            return StatusCode(result.StatusCode, result);
+        }
+
         // POST api/identity/token
         // This single endpoint can handle logins. The logic inside the service
         // determines if it's a password or OTP login based on the request body.
