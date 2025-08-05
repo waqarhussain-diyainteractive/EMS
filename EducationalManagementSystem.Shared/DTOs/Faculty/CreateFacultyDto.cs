@@ -26,7 +26,8 @@ namespace EducationalManagementSystem.Shared.DTOs.Faculty
         public Gender Gender { get; set; }
         public string? Qualification { get; set; }
         public string? Experience { get; set; }
-        public string? Specialization { get; set; }
+        public MaritalStatus MaritalStatus { get; set; }
+        public string? ReferenceEmployeeId { get; set; }
         public decimal? Salary { get; set; }
         public DateTime? JoiningDate { get; set; } // Optional
         public IFormFile? ProfilePicture { get; set; }

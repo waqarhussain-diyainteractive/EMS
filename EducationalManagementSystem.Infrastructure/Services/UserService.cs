@@ -38,7 +38,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 Email = request.Email,
                 PhoneNumber = request.PhoneNumber,
                 PasswordHash = PasswordHasher.Hash(request.Password),
-                IsActive = false, // Staff are inactive until they verify their account
+                IsActive = request.IsActive,
                 RoleId = request.RoleId
             };
 
@@ -52,7 +52,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return new ApiResponse<UserDto> { Success = true, Data = MapUserToDto(userWithRole!), Message = "User created successfully. Account must be verified to be activated.", StatusCode = (int)HttpStatusCode.Created };
         }
 
-        public async Task<ApiResponse<List<UserDto>>> GetAllUsersAsync(UserPaginationFilter filter)
+        public async Task<ApiResponse<List<UserDto>>> GetAllUsersAsync(PaginationFilter filter)
         {
             var result = await _userRepository.GetPaginatedUsersAsync(filter);
 
@@ -272,6 +272,8 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 PhoneNumber = user.PhoneNumber,
                 Role = user.Role.Name,
                 IsActive = user.IsActive,
+                isEmailVerified = user.IsEmailVerified,
+                isPhoneVerified = user.IsPhoneVerified,
                 ProfilePicture = user.ProfilePicture,
                 LastLoginAt = user.LastLoginAt
             };

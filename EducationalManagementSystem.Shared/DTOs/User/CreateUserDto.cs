@@ -16,5 +16,6 @@ namespace EducationalManagementSystem.Shared.DTOs.User
         [Required]
         public int RoleId { get; set; }
         public IFormFile? ProfilePicture { get; set; }
+        public bool IsActive { get; set; } = false;
     }
 }

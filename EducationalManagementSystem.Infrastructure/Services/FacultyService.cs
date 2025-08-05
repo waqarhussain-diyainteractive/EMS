@@ -43,7 +43,8 @@ namespace EducationalManagementSystem.Infrastructure.Services
             }
             if (string.IsNullOrWhiteSpace(request.Password))
             {
-                request.Password = request.PhoneNumber;
+                var sanitizedName = Regex.Replace(request.Name.ToLower(), @"\s+", ".");
+                request.Password = $"{sanitizedName}@123";
             }
 
             if (!await _userRepository.IsEmailUniqueAsync(request.Email))
@@ -55,13 +56,22 @@ namespace EducationalManagementSystem.Infrastructure.Services
             if (!await _facultyRepository.IsCNICUniqueAsync(request.CNIC))
                 return new ApiResponse<FacultyDto> { Success = false, Message = "A faculty member with this CNIC already exists.", StatusCode = (int)HttpStatusCode.BadRequest };
 
+            if (!string.IsNullOrEmpty(request.ReferenceEmployeeId))
+            {
+                var referrerExists = await _facultyRepository.ExistsAsync(f => f.EmployeeId == request.ReferenceEmployeeId);
+                if (!referrerExists)
+                {
+                    return new ApiResponse<FacultyDto> { Success = false, Message = "The provided Reference Employee ID does not exist.", StatusCode = (int)HttpStatusCode.BadRequest };
+                }
+            }
+
             var user = new User
             {
                 Name = request.Name,
                 Email = request.Email,
                 PhoneNumber = request.PhoneNumber,
                 PasswordHash = PasswordHasher.Hash(request.Password),
-                IsActive = false, // Inactive until verified
+                IsActive = false,
                 RoleId = (int)UserRole.Faculty
             };
             if (request.ProfilePicture != null)
@@ -79,7 +89,8 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 Gender = request.Gender,
                 Qualification = request.Qualification ?? "Not Provided",
                 Experience = request.Experience ?? "Not Provided",
-                Specialization = request.Specialization ?? "Not Provided",
+                MaritalStatus = request.MaritalStatus,
+                ReferenceEmployeeId = request.ReferenceEmployeeId,
                 JoiningDate = request.JoiningDate ?? DateTime.UtcNow,
                 Salary = request.Salary ?? 0,
                 Status = FacultyStatus.Active
@@ -136,6 +147,15 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 faculty.User.ProfilePicture = await SaveProfilePictureAsync(request.ProfilePicture);
             }
 
+            if (!string.IsNullOrEmpty(request.ReferenceEmployeeId))
+            {
+                var referrerExists = await _facultyRepository.ExistsAsync(f => f.EmployeeId == request.ReferenceEmployeeId);
+                if (!referrerExists)
+                {
+                    return new ApiResponse<FacultyDto> { Success = false, Message = "The provided Reference Employee ID does not exist.", StatusCode = (int)HttpStatusCode.BadRequest };
+                }
+            }
+
             faculty.User.Name = request.Name;
             faculty.User.PhoneNumber = request.PhoneNumber;
             faculty.EmployeeId = request.EmployeeId;
@@ -144,9 +164,16 @@ namespace EducationalManagementSystem.Infrastructure.Services
             faculty.Gender = request.Gender;
             faculty.Qualification = request.Qualification;
             faculty.Experience = request.Experience;
-            faculty.Specialization = request.Specialization;
+            faculty.MaritalStatus = request.MaritalStatus;
+            faculty.ReferenceEmployeeId = request.ReferenceEmployeeId;
             faculty.Salary = request.Salary;
             faculty.Status = request.Status;
+
+            if (faculty.Status == FacultyStatus.Active)
+                faculty.User.IsActive = true;
+
+            if (faculty.Status != FacultyStatus.Active)
+                faculty.User.IsActive = false;
 
             await _facultyRepository.UpdateAsync(faculty);
             return new ApiResponse<FacultyDto> { Success = true, Data = MapFacultyToDto(faculty), Message = SuccessMessages.UPDATED_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
@@ -203,7 +230,8 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 Gender = faculty.Gender,
                 Qualification = faculty.Qualification,
                 Experience = faculty.Experience,
-                Specialization = faculty.Specialization,
+                MaritalStatus = faculty.MaritalStatus,
+                ReferenceEmployeeId = faculty.ReferenceEmployeeId,
                 JoiningDate = faculty.JoiningDate,
                 Salary = faculty.Salary,
                 Status = faculty.Status,

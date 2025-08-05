@@ -4,7 +4,6 @@ using EducationalManagementSystem.Infrastructure.Data;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Dynamic.Core;
-using System.Reflection;
 
 namespace EducationalManagementSystem.Infrastructure.Repositories
 {
@@ -39,8 +38,17 @@ namespace EducationalManagementSystem.Infrastructure.Repositories
 
         public async Task<PaginatedResult<User>> GetPaginatedUsersAsync(PaginationFilter filter)
         {
-            IQueryable<User> query = _context.Users.Include(u => u.Role);
+            IQueryable<User> query = _context.Users;
 
+            if (filter.IncludeDeleted)
+                query = query.IgnoreQueryFilters();
+
+            query = query.Include(u => u.Role);
+
+            if (filter.IsActive.HasValue)
+                query = query.Where(u => u.IsActive == filter.IsActive.Value);
+
+            // Existing search term filter
             if (!string.IsNullOrEmpty(filter.SearchTerm))
             {
                 var searchTerm = filter.SearchTerm.ToLower();
@@ -51,23 +59,16 @@ namespace EducationalManagementSystem.Infrastructure.Repositories
                 );
             }
 
-            // Dynamic Sorting Logic
+            // Existing dynamic sorting logic
             if (string.IsNullOrWhiteSpace(filter.SortBy))
             {
-                query = query.OrderBy(u => u.Id);
+                query = query.OrderByDescending(u => u.Id);
             }
             else
             {
-                var propertyInfo = typeof(User).GetProperty(filter.SortBy, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
-                if (propertyInfo == null)
-                {
-                    query = query.OrderBy(u => u.Id);
-                }
-                else
-                {
-                    var sortOrder = filter.SortDescending ? "descending" : "ascending";
-                    query = query.OrderBy($"{propertyInfo.Name} {sortOrder}");
-                }
+                // This logic correctly handles sorting by nested properties like "Role.Name"
+                var sortOrder = filter.SortDescending ? "descending" : "ascending";
+                query = query.OrderBy($"{filter.SortBy} {sortOrder}");
             }
 
             var totalRecords = await query.CountAsync();
@@ -75,6 +76,7 @@ namespace EducationalManagementSystem.Infrastructure.Repositories
 
             return new PaginatedResult<User> { Data = pagedData, TotalRecords = totalRecords };
         }
+
         public async Task<User?> GetUserByEmailEvenIfDeletedAsync(string email)
         {
             return await _context.Users.IgnoreQueryFilters().Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == email);

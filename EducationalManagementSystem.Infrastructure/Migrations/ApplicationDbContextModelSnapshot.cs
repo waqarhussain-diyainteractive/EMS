@@ -473,15 +473,20 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.Property<DateTime?>("JoiningDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("MaritalStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("Qualification")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReferenceEmployeeId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("Salary")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("Specialization")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1313,7 +1318,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "VxCk1VcPNdM3SWWSt2XmermlAOHbzjGw1o9BcqvLtoJbKMZ0MoG3zIAbQRBt5gPb",
+                            PasswordHash = "8nGW+uPtq9wILylW6Hb/P5y6fG/jeqjbnflXQxKVAodj5irkez7SkNpoW47UOeTw",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });

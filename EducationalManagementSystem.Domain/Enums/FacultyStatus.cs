@@ -4,7 +4,7 @@
     {
         Active = 1,
         Inactive = 2,
-        OnLeave = 3,
+        Resigned = 3,
         Terminated = 4
     }
 }

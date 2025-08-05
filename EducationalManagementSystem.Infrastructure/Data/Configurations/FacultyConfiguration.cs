@@ -28,6 +28,10 @@ namespace EducationalManagementSystem.Infrastructure.Data.Configurations
             builder.Property(f => f.Status)
                    .HasConversion<string>()
                    .HasMaxLength(50);
+
+            builder.Property(f => f.MaritalStatus)
+                   .HasConversion<string>()
+                   .HasMaxLength(50);
         }
     }
 }

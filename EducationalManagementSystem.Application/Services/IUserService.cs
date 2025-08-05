@@ -6,7 +6,7 @@ namespace EducationalManagementSystem.Application.Services
 {
     public interface IUserService
     {
-        Task<ApiResponse<List<UserDto>>> GetAllUsersAsync(UserPaginationFilter filter);
+        Task<ApiResponse<List<UserDto>>> GetAllUsersAsync(PaginationFilter filter);
         Task<ApiResponse<UserDto>> GetUserByIdAsync(int id);
         Task<ApiResponse<UserDto>> CreateUserAsync(CreateUserDto request);
         Task<ApiResponse<UserDto>> UpdateUserAsync(int id, UpdateUserDto request);
