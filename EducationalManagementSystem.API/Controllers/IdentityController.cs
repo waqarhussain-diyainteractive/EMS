@@ -24,10 +24,7 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
-        // POST api/identity/token
-        // This single endpoint can handle logins. The logic inside the service
-        // determines if it's a password or OTP login based on the request body.
-        [HttpPost("token")]
+        [HttpPost("login")]
         [AllowAnonymous]
         public async Task<IActionResult> Login(LoginRequestDto request)
         {
@@ -35,9 +32,7 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
-        // POST api/identity/token/refresh
-        // A dedicated sub-path for refreshing tokens.
-        [HttpPost("token/refresh")]
+        [HttpPost("refresh-token")]
         [AllowAnonymous]
         public async Task<IActionResult> RefreshToken(RefreshTokenRequestDto request)
         {
@@ -45,8 +40,6 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
-        // POST api/identity/otp/login
-        // A clear, grouped path for requesting login OTPs.
         [HttpPost("otp/login")]
         [AllowAnonymous]
         public async Task<IActionResult> RequestLoginOtp(RequestOtpDto request)
@@ -55,9 +48,7 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
-        // POST api/identity/password-reset/request
-        // A two-step flow for password resets. Step 1: Request.
-        [HttpPost("password-reset/request")]
+        [HttpPost("otp/password-reset")]
         [AllowAnonymous]
         public async Task<IActionResult> RequestPasswordReset(RequestOtpDto request)
         {
@@ -65,9 +56,7 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
-        // POST api/identity/password-reset/confirm
-        // Step 2: Confirm the reset with the OTP.
-        [HttpPost("password-reset/confirm")]
+        [HttpPost("confirm/password-reset")]
         [AllowAnonymous]
         public async Task<IActionResult> ResetPassword(ResetPasswordDto request)
         {
@@ -75,8 +64,6 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
-        // POST api/identity/activation/request
-        // A two-step flow for account activation. Step 1: Request.
         [HttpPost("activation/request")]
         [AllowAnonymous]
         public async Task<IActionResult> RequestAccountVerification(RequestOtpDto request)
@@ -85,9 +72,7 @@ namespace EducationalManagementSystem.API.Controllers
             return StatusCode(result.StatusCode, result);
         }
 
-        // POST api/identity/activation/confirm
-        // Step 2: Confirm the activation with the OTP.
-        [HttpPost("activation/confirm")]
+        [HttpPost("confirm/account-activation")]
         [AllowAnonymous]
         public async Task<IActionResult> VerifyAccount(VerifyAccountDto request)
         {

@@ -56,14 +56,14 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
             // Check both user tables, including soft-deleted ones for a comprehensive check
             var user = isEmail
-                ? (object)await _userRepository.GetUserByEmailEvenIfDeletedAsync(request.EmailOrPhone)
-                : await _userRepository.GetUserByPhoneEvenIfDeletedAsync(request.EmailOrPhone);
+                ? await _userRepository.GetUserByEmailAsync(request.EmailOrPhone)
+                : await _userRepository.GetUserByPhoneAsync(request.EmailOrPhone);
 
             if (user == null)
             {
                 var studentUser = isEmail
-                    ? await _studentUserRepository.GetUserByEmailEvenIfDeletedAsync(request.EmailOrPhone)
-                    : await _studentUserRepository.GetUserByPhoneEvenIfDeletedAsync(request.EmailOrPhone);
+                    ? await _studentUserRepository.GetUserByEmailAsync(request.EmailOrPhone)
+                    : await _studentUserRepository.GetUserByPhoneAsync(request.EmailOrPhone);
 
                 if (studentUser == null)
                 {
@@ -107,11 +107,12 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 return new ApiResponse<AuthResponseDto> { Success = false, Message = ErrorMessages.INVALID_TOKEN, StatusCode = (int)HttpStatusCode.BadRequest };
             }
 
-            if (userType == "User")
+            if (userType == "Staff")
             {
-                var user = await _userRepository.GetByIdAsync(userId);
+                var user = await _userRepository.GetUserByIdWithRoleAsync(userId);
                 if (user == null || !user.IsActive || user.RefreshToken != request.RefreshToken || user.RefreshTokenExpiry <= DateTime.UtcNow)
                     return new ApiResponse<AuthResponseDto> { Success = false, Message = ErrorMessages.INVALID_TOKEN, StatusCode = (int)HttpStatusCode.BadRequest };
+
                 return await GenerateUserTokensAndResponse(user);
             }
             else if (userType == "Student")
@@ -194,8 +195,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return new ApiResponse { Success = false, Message = ErrorMessages.USER_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
         }
 
-        // --- Private Helper Methods ---
-
+        #region Private Helper Methods
         private async Task<ApiResponse> HandleOtpRequest(RequestOtpDto request, OtpType otpType, bool staffOnly = false)
         {
             bool isEmail = IsValidEmail(request.EmailOrPhone);
@@ -339,5 +339,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
             }
             return result.ToString();
         }
+
+        #endregion
     }
 }

@@ -16,6 +16,14 @@ namespace EducationalManagementSystem.Infrastructure.Data.Configurations
 
             builder.HasIndex(tb => new { tb.ExaminationBoardTradeId, tb.BatchNumber, tb.Session }).IsUnique();
 
+            builder.Property(f => f.Status)
+                   .HasConversion<string>()
+                   .HasMaxLength(50);
+
+            builder.Property(f => f.Session)
+                   .HasConversion<string>()
+                   .HasMaxLength(50);
+
             // Relationships
             builder.HasOne(tb => tb.ExaminationBoardTrade)
                 .WithMany()

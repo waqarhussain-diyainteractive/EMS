@@ -14,12 +14,12 @@ namespace EducationalManagementSystem.Infrastructure.Repositories
 
         public async Task<User?> GetUserByEmailAsync(string email)
         {
-            return await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == email);
+            return await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == email && u.IsActive == true);
         }
 
         public async Task<User?> GetUserByPhoneAsync(string phone)
         {
-            return await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.PhoneNumber == phone);
+            return await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.PhoneNumber == phone && u.IsActive == true);
         }
 
         public async Task<User?> GetUserByIdWithRoleAsync(int id)

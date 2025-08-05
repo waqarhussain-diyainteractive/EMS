@@ -20,6 +20,14 @@ namespace EducationalManagementSystem.Infrastructure.Data.Configurations
             builder.Property(f => f.CNIC).IsRequired().HasMaxLength(15);
             builder.HasIndex(f => f.CNIC).IsUnique();
             builder.Property(f => f.Salary).HasPrecision(18, 2);
+
+            builder.Property(f => f.Gender)
+                   .HasConversion<string>()
+                   .HasMaxLength(50);
+
+            builder.Property(f => f.Status)
+                   .HasConversion<string>()
+                   .HasMaxLength(50);
         }
     }
 }

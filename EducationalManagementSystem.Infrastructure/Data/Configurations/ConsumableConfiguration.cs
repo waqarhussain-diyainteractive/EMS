@@ -27,6 +27,10 @@ namespace EducationalManagementSystem.Infrastructure.Data.Configurations
             builder.HasIndex(c => c.Name)
                 .IsUnique();
 
+            builder.Property(f => f.Source)
+                   .HasConversion<string>()
+                   .HasMaxLength(50);
+
             // Relationships
             builder.HasMany(c => c.TradeConsumables)
                 .WithOne(tc => tc.Consumable)

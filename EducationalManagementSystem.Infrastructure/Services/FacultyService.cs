@@ -1,5 +1,4 @@
-﻿using DocumentFormat.OpenXml.Spreadsheet;
-using EducationalManagementSystem.Application.IRepositories;
+﻿using EducationalManagementSystem.Application.IRepositories;
 using EducationalManagementSystem.Application.Services;
 using EducationalManagementSystem.Application.Utils;
 using EducationalManagementSystem.Domain.Entities;
@@ -11,7 +10,6 @@ using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using System.Net;
-using System.Security.Claims;
 using System.Text.RegularExpressions;
 
 namespace EducationalManagementSystem.Infrastructure.Services
