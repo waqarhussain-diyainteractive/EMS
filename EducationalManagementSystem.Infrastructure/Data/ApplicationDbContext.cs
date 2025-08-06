@@ -30,7 +30,6 @@ namespace EducationalManagementSystem.Infrastructure.Data
         public DbSet<FeeTransaction> FeeTransactions { get; set; }
         public DbSet<StudentFeedback> StudentFeedbacks { get; set; }
         public DbSet<Consumable> Consumables { get; set; }
-        public DbSet<TradeConsumable> TradeConsumables { get; set; }
         public DbSet<ConsumableUsage> ConsumableUsages { get; set; }
         public DbSet<Configuration> Configurations { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }

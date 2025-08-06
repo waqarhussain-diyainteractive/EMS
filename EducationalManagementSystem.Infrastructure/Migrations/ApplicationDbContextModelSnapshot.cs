@@ -1162,57 +1162,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.ToTable("TradeBatches");
                 });
 
-            modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.TradeConsumable", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ConsumableId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("DeletedBy")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("RequiredQuantity")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TradeId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("UpdatedBy")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ConsumableId");
-
-                    b.HasIndex("TradeId", "ConsumableId")
-                        .IsUnique();
-
-                    b.ToTable("TradeConsumables");
-                });
-
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -1318,7 +1267,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "8nGW+uPtq9wILylW6Hb/P5y6fG/jeqjbnflXQxKVAodj5irkez7SkNpoW47UOeTw",
+                            PasswordHash = "OkV2rulrIx8CIk8RRlSvZy7juy4uargja70NwimwFPizAUpwEZr3aan3zCEVqbJI",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });
@@ -1496,25 +1445,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.Navigation("ExaminationBoardTrade");
                 });
 
-            modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.TradeConsumable", b =>
-                {
-                    b.HasOne("EducationalManagementSystem.Domain.Entities.Consumable", "Consumable")
-                        .WithMany("TradeConsumables")
-                        .HasForeignKey("ConsumableId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("EducationalManagementSystem.Domain.Entities.Trade", "Trade")
-                        .WithMany("TradeConsumables")
-                        .HasForeignKey("TradeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Consumable");
-
-                    b.Navigation("Trade");
-                });
-
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.User", b =>
                 {
                     b.HasOne("EducationalManagementSystem.Domain.Entities.Role", "Role")
@@ -1529,8 +1459,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.Consumable", b =>
                 {
                     b.Navigation("ConsumableUsages");
-
-                    b.Navigation("TradeConsumables");
                 });
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.ExaminationBoard", b =>
@@ -1572,8 +1500,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.Navigation("FacultyTrades");
 
                     b.Navigation("TradeBatches");
-
-                    b.Navigation("TradeConsumables");
                 });
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.TradeBatch", b =>

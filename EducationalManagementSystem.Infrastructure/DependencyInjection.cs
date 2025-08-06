@@ -24,7 +24,6 @@ namespace EducationalManagementSystem.Infrastructure
             services.AddScoped<IStudentFeedbackRepository, StudentFeedbackRepository>();
             services.AddScoped<IStudentTradeRepository, StudentTradeRepository>();
             services.AddScoped<IConsumableRepository, ConsumableRepository>();
-            services.AddScoped<ITradeConsumableRepository, TradeConsumableRepository>();
             services.AddScoped<IConsumableUsageRepository, ConsumableUsageRepository>();
             
             // Register Services

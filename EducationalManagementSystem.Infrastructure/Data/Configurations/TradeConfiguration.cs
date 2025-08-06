@@ -30,11 +30,6 @@ namespace EducationalManagementSystem.Infrastructure.Data.Configurations
                 .WithOne(ebt => ebt.Trade)
                 .HasForeignKey(ebt => ebt.TradeId)
                 .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasMany(t => t.TradeConsumables)
-                .WithOne(tc => tc.Trade)
-                .HasForeignKey(tc => tc.TradeId)
-                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

@@ -1,6 +1,5 @@
 ﻿using EducationalManagementSystem.Application.Services;
 using EducationalManagementSystem.Domain.Enums;
-using EducationalManagementSystem.Shared.DTOs.Consumable;
 using EducationalManagementSystem.Shared.DTOs.Trade;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -52,13 +51,6 @@ namespace EducationalManagementSystem.API.Controllers
         public async Task<IActionResult> DeleteTrade(int id)
         {
             var result = await _tradeService.DeleteTradeAsync(id);
-            return StatusCode(result.StatusCode, result);
-        }
-
-        [HttpPost("{id}/consumables")]
-        public async Task<IActionResult> AssignConsumableToTrade(int id, [FromBody] AssignConsumableToTradeDto request)
-        {
-            var result = await _tradeService.AssignConsumableToTradeAsync(id, request);
             return StatusCode(result.StatusCode, result);
         }
     }

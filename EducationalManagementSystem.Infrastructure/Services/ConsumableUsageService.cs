@@ -1,6 +1,7 @@
 ﻿using EducationalManagementSystem.Application.IRepositories;
 using EducationalManagementSystem.Application.Services;
 using EducationalManagementSystem.Domain.Entities;
+using EducationalManagementSystem.Domain.Enums;
 using EducationalManagementSystem.Infrastructure.Data;
 using EducationalManagementSystem.Shared.Constants;
 using EducationalManagementSystem.Shared.DTOs.Consumable;
@@ -38,14 +39,47 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
         public async Task<ApiResponse<ConsumableUsageDto>> RecordUsageAsync(RecordConsumableUsageDto request)
         {
-            var (currentUserId, userType) = GetCurrentUserDetails();
-            if (currentUserId == null || userType != "Staff")
-                return new ApiResponse<ConsumableUsageDto> { Success = false, Message = "Invalid token.", StatusCode = (int)HttpStatusCode.Unauthorized };
+            // 1. Get current user's ID and Role from their token
+            var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userRoleClaim = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.Role);
 
-            var facultyProfile = (await _facultyRepository.FindAsync(f => f.UserId == currentUserId.Value)).FirstOrDefault();
-            if (facultyProfile == null)
-                return new ApiResponse<ConsumableUsageDto> { Success = false, Message = "Only faculty members can record consumable usage.", StatusCode = (int)HttpStatusCode.Forbidden };
+            if (!int.TryParse(userIdClaim, out var currentUserId) || string.IsNullOrEmpty(userRoleClaim))
+            {
+                return new ApiResponse<ConsumableUsageDto> { Success = false, Message = "Invalid user token.", StatusCode = (int)HttpStatusCode.Unauthorized };
+            }
 
+            // 2. Check if the user's role is one of the allowed roles
+            var allowedRoles = new[] { nameof(UserRole.SuperAdmin), nameof(UserRole.Admin), nameof(UserRole.Faculty) };
+            if (!allowedRoles.Contains(userRoleClaim))
+            {
+                return new ApiResponse<ConsumableUsageDto> { Success = false, Message = "You are not authorized to record consumable usage.", StatusCode = (int)HttpStatusCode.Forbidden };
+            }
+
+            Faculty? facultyProfile;
+
+            // 3. Determine which Faculty profile to associate with the record
+            if (userRoleClaim == nameof(UserRole.Faculty))
+            {
+                // If the user is a Faculty, find their specific profile
+                facultyProfile = (await _facultyRepository.FindAsync(f => f.UserId == currentUserId)).FirstOrDefault();
+                if (facultyProfile == null)
+                {
+                    return new ApiResponse<ConsumableUsageDto> { Success = false, Message = "Your faculty profile could not be found.", StatusCode = (int)HttpStatusCode.Forbidden };
+                }
+            }
+            else
+            {
+                // If the user is an Admin or SuperAdmin, they record usage on behalf of the institution.
+                // We'll associate it with the first available faculty member as the recording party.
+                // A potential enhancement is to create a dedicated "System" or "Admin" faculty profile.
+                facultyProfile = (await _facultyRepository.GetAllAsync()).FirstOrDefault();
+                if (facultyProfile == null)
+                {
+                    return new ApiResponse<ConsumableUsageDto> { Success = false, Message = "No faculty members exist in the system to record usage against.", StatusCode = (int)HttpStatusCode.BadRequest };
+                }
+            }
+
+            // 4. Proceed with the rest of the validation and logic
             var consumable = await _consumableRepository.GetByIdAsync(request.ConsumableId);
             if (consumable == null)
                 return new ApiResponse<ConsumableUsageDto> { Success = false, Message = "Consumable not found.", StatusCode = (int)HttpStatusCode.NotFound };
@@ -60,7 +94,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
             var usage = new ConsumableUsage
             {
                 ConsumableId = request.ConsumableId,
-                FacultyId = facultyProfile.Id,
+                FacultyId = facultyProfile.Id, // Use the determined faculty ID
                 TradeBatchId = request.TradeBatchId,
                 TradeId = tradeBatch.ExaminationBoardTrade.TradeId,
                 QuantityUsed = request.QuantityUsed,
@@ -95,14 +129,6 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return new ApiResponse<List<ConsumableUsageDto>> { Success = true, Data = dtos, StatusCode = (int)HttpStatusCode.OK };
         }
 
-        private (int?, string?) GetCurrentUserDetails()
-        {
-            var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
-            var userTypeClaim = _httpContextAccessor.HttpContext?.User?.FindFirstValue("userType");
-            var userId = int.TryParse(userIdClaim, out var id) ? (int?)id : null;
-            return (userId, userTypeClaim);
-        }
-
         private ConsumableUsageDto MapUsageToDto(ConsumableUsage usage)
         {
             return new ConsumableUsageDto
@@ -110,7 +136,6 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 Id = usage.Id,
                 ConsumableName = usage.Consumable.Name,
                 FacultyName = usage.Faculty.User.Name,
-                // --- FIX: Use the correct, fully-loaded navigation path ---
                 TradeName = usage.TradeBatch.ExaminationBoardTrade.Trade.Name,
                 BatchNumber = usage.TradeBatch.BatchNumber,
                 QuantityUsed = usage.QuantityUsed,

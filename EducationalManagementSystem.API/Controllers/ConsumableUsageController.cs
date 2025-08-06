@@ -20,7 +20,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("record")]
-        [Authorize(Roles = nameof(UserRole.Faculty))]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.Faculty)}")]
         public async Task<IActionResult> RecordUsage([FromBody] RecordConsumableUsageDto request)
         {
             var result = await _usageService.RecordUsageAsync(request);

@@ -15,7 +15,6 @@ namespace EducationalManagementSystem.Domain.Entities
         public bool IsActive { get; set; } = true;
 
         // Navigation Properties
-        public virtual ICollection<TradeConsumable> TradeConsumables { get; set; } = new List<TradeConsumable>();
         public virtual ICollection<ConsumableUsage> ConsumableUsages { get; set; } = new List<ConsumableUsage>();
     }
 }

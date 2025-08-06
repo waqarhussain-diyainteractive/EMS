@@ -31,12 +31,6 @@ namespace EducationalManagementSystem.Infrastructure.Data.Configurations
                    .HasConversion<string>()
                    .HasMaxLength(50);
 
-            // Relationships
-            builder.HasMany(c => c.TradeConsumables)
-                .WithOne(tc => tc.Consumable)
-                .HasForeignKey(tc => tc.ConsumableId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             builder.HasMany(c => c.ConsumableUsages)
                 .WithOne(cu => cu.Consumable)
                 .HasForeignKey(cu => cu.ConsumableId)

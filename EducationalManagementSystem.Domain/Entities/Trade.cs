@@ -12,6 +12,5 @@ namespace EducationalManagementSystem.Domain.Entities
         public virtual ICollection<TradeBatch> TradeBatches { get; set; } = new List<TradeBatch>();
         public virtual ICollection<FacultyTrade> FacultyTrades { get; set; } = new List<FacultyTrade>();
         public virtual ICollection<ExaminationBoardTrade> ExaminationBoardTrades { get; set; } = new List<ExaminationBoardTrade>();
-        public virtual ICollection<TradeConsumable> TradeConsumables { get; set; } = new List<TradeConsumable>();
     }
 }
