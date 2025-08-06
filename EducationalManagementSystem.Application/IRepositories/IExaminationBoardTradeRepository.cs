@@ -2,5 +2,8 @@
 
 namespace EducationalManagementSystem.Application.IRepositories
 {
-    public interface IExaminationBoardTradeRepository : IGenericRepository<ExaminationBoardTrade> { }
+    public interface IExaminationBoardTradeRepository : IGenericRepository<ExaminationBoardTrade> 
+    {
+        Task<List<ExaminationBoardTrade>> GetAllWithDetailsAsync();
+    }
 }

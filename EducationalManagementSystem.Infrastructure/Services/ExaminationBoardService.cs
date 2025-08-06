@@ -113,19 +113,19 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return new ApiResponse { Success = true, Message = SuccessMessages.DELETED_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
         }
 
-        public async Task<ApiResponse<ExaminationBoardTrade>> AssignTradeToBoardAsync(int boardId, AssignTradeToBoardDto request)
+        public async Task<ApiResponse<ExaminationBoardTradeDto>> AssignTradeToBoardAsync(int boardId, AssignTradeToBoardDto request)
         {
             var board = await _boardRepository.GetByIdAsync(boardId);
             if (board == null)
-                return new ApiResponse<ExaminationBoardTrade> { Success = false, Message = "Examination Board not found.", StatusCode = (int)HttpStatusCode.NotFound };
+                return new ApiResponse<ExaminationBoardTradeDto> { Success = false, Message = "Examination Board not found.", StatusCode = (int)HttpStatusCode.NotFound };
 
             var trade = await _tradeRepository.GetByIdAsync(request.TradeId);
             if (trade == null)
-                return new ApiResponse<ExaminationBoardTrade> { Success = false, Message = ErrorMessages.TRADE_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+                return new ApiResponse<ExaminationBoardTradeDto> { Success = false, Message = ErrorMessages.TRADE_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
 
             var existingLink = await _boardTradeRepository.FindAsync(bt => bt.ExaminationBoardId == boardId && bt.TradeId == request.TradeId);
             if (existingLink.Any())
-                return new ApiResponse<ExaminationBoardTrade> { Success = false, Message = "This trade is already assigned to this board.", StatusCode = (int)HttpStatusCode.BadRequest };
+                return new ApiResponse<ExaminationBoardTradeDto> { Success = false, Message = "This trade is already assigned to this board.", StatusCode = (int)HttpStatusCode.BadRequest };
 
             var boardTrade = new ExaminationBoardTrade
             {
@@ -137,7 +137,33 @@ namespace EducationalManagementSystem.Infrastructure.Services
             };
 
             var createdLink = await _boardTradeRepository.AddAsync(boardTrade);
-            return new ApiResponse<ExaminationBoardTrade> { Success = true, Data = createdLink, Message = "Trade assigned to board successfully.", StatusCode = (int)HttpStatusCode.Created };
+
+            // Before returning, map the created entity to our safe DTO.
+            var responseDto = new ExaminationBoardTradeDto
+            {
+                Id = createdLink.Id,
+                ExaminationBoardId = createdLink.ExaminationBoardId,
+                TradeId = createdLink.TradeId,
+                DurationInMonths = createdLink.DurationInMonths,
+                Fee = createdLink.Fee,
+                IsFree = createdLink.IsFree,
+                IsActive = createdLink.IsActive
+            };
+
+            return new ApiResponse<ExaminationBoardTradeDto> { Success = true, Data = responseDto, Message = "Trade assigned to board successfully.", StatusCode = (int)HttpStatusCode.Created };
+        }
+
+        public async Task<ApiResponse<List<BoardTradeListDto>>> GetBoardTradeListAsync()
+        {
+            var boardTrades = await _boardTradeRepository.GetAllWithDetailsAsync();
+
+            var dtoList = boardTrades.Select(bt => new BoardTradeListDto
+            {
+                Id = bt.Id,
+                DisplayName = $"{bt.Trade.Name} ({bt.ExaminationBoard.Name})"
+            }).ToList();
+
+            return new ApiResponse<List<BoardTradeListDto>> { Success = true, Data = dtoList, StatusCode = (int)HttpStatusCode.OK };
         }
 
         private BoardDto MapBoardToDto(ExaminationBoard board) => new BoardDto

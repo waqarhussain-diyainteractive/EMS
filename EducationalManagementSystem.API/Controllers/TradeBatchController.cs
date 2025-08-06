@@ -1,6 +1,7 @@
 ﻿using EducationalManagementSystem.Application.Services;
 using EducationalManagementSystem.Domain.Enums;
 using EducationalManagementSystem.Shared.DTOs.TradeBatch;
+using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,9 +27,9 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllBatches()
+        public async Task<IActionResult> GetAllBatches([FromQuery] PaginationFilter filter)
         {
-            var result = await _batchService.GetAllBatchesAsync();
+            var result = await _batchService.GetAllBatchesAsync(filter);
             return StatusCode(result.StatusCode, result);
         }
 

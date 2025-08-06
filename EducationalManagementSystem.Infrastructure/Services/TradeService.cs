@@ -50,7 +50,9 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 TotalRecords = result.TotalRecords,
                 PageNumber = filter.PageNumber,
                 PageSize = filter.PageSize,
-                TotalPages = (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize)
+                TotalPages = (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize),
+                HasPreviousPage = filter.PageNumber > 1,
+                HasNextPage = filter.PageNumber < (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize)
             };
             return new ApiResponse<List<TradeDto>> { Success = true, Data = tradeDtos, Pagination = paginationInfo, StatusCode = (int)HttpStatusCode.OK };
         }

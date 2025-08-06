@@ -60,5 +60,12 @@ namespace EducationalManagementSystem.API.Controllers
             var result = await _boardService.AssignTradeToBoardAsync(boardId, request);
             return StatusCode(result.StatusCode, result);
         }
+
+        [HttpGet("trade-list")]
+        public async Task<IActionResult> GetBoardTradeList()
+        {
+            var result = await _boardService.GetBoardTradeListAsync();
+            return StatusCode(result.StatusCode, result);
+        }
     }
 }

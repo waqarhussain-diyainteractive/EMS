@@ -11,6 +11,7 @@ namespace EducationalManagementSystem.Application.Services
         Task<ApiResponse<BoardDto>> GetBoardByIdAsync(int id);
         Task<ApiResponse<BoardDto>> UpdateBoardAsync(int id, UpdateBoardDto request);
         Task<ApiResponse> DeleteBoardAsync(int id);
-        Task<ApiResponse<ExaminationBoardTrade>> AssignTradeToBoardAsync(int boardId, AssignTradeToBoardDto request);
+        Task<ApiResponse<ExaminationBoardTradeDto>> AssignTradeToBoardAsync(int boardId, AssignTradeToBoardDto request);
+        Task<ApiResponse<List<BoardTradeListDto>>> GetBoardTradeListAsync();
     }
 }

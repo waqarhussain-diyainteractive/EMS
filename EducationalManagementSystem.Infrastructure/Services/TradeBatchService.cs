@@ -21,6 +21,11 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
         public async Task<ApiResponse<TradeBatchDto>> CreateBatchAsync(CreateTradeBatchDto request)
         {
+            if (!await _batchRepository.IsBatchNumberUniqueAsync(request.BatchNumber))
+            {
+                return new ApiResponse<TradeBatchDto> { Success = false, Message = "A batch with this number already exists.", StatusCode = (int)HttpStatusCode.BadRequest };
+            }
+
             var boardTrade = await _boardTradeRepository.GetByIdAsync(request.ExaminationBoardTradeId);
             if (boardTrade == null)
                 return new ApiResponse<TradeBatchDto> { Success = false, Message = "The specified Trade and Board combination does not exist.", StatusCode = (int)HttpStatusCode.NotFound };
@@ -41,10 +46,23 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return new ApiResponse<TradeBatchDto> { Success = true, Data = MapBatchToDto(newBatch!), Message = SuccessMessages.CREATED_SUCCESS, StatusCode = (int)HttpStatusCode.Created };
         }
 
-        public async Task<ApiResponse<List<TradeBatchDto>>> GetAllBatchesAsync()
+        public async Task<ApiResponse<List<TradeBatchDto>>> GetAllBatchesAsync(PaginationFilter filter)
         {
-            var batches = await _batchRepository.GetAllBatchesWithDetailsAsync();
-            return new ApiResponse<List<TradeBatchDto>> { Success = true, Data = batches.Select(MapBatchToDto).ToList(), StatusCode = (int)HttpStatusCode.OK };
+            var result = await _batchRepository.GetAllBatchesWithDetailsAsync(filter);
+
+            var batchDtos = result.Data.Select(MapBatchToDto).ToList();
+
+            var paginationInfo = new PaginationInfo
+            {
+                TotalRecords = result.TotalRecords,
+                PageNumber = filter.PageNumber,
+                PageSize = filter.PageSize,
+                TotalPages = (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize),
+                HasPreviousPage = filter.PageNumber > 1,
+                HasNextPage = filter.PageNumber < (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize)
+            };
+
+            return new ApiResponse<List<TradeBatchDto>> { Success = true, Data = batchDtos, Pagination = paginationInfo, StatusCode = (int)HttpStatusCode.OK };
         }
 
         public async Task<ApiResponse<TradeBatchDto>> GetBatchByIdAsync(int id)
@@ -57,6 +75,11 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
         public async Task<ApiResponse<TradeBatchDto>> UpdateBatchAsync(int id, UpdateTradeBatchDto request)
         {
+            if (!await _batchRepository.IsBatchNumberUniqueAsync(request.BatchNumber, id))
+            {
+                return new ApiResponse<TradeBatchDto> { Success = false, Message = "A batch with this number already exists.", StatusCode = (int)HttpStatusCode.BadRequest };
+            }
+
             var batch = await _batchRepository.GetByIdAsync(id);
             if (batch == null)
                 return new ApiResponse<TradeBatchDto> { Success = false, Message = ErrorMessages.BATCH_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
