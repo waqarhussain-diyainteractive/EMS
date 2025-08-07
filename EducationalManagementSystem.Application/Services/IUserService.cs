@@ -15,5 +15,6 @@ namespace EducationalManagementSystem.Application.Services
         Task<ApiResponse<string>> UploadProfilePictureAsync(IFormFile file);
         Task<ApiResponse<UserDto>> GetMySuperAdminProfileAsync();
         Task<ApiResponse<UserDto>> UpdateMySuperAdminProfileAsync(UpdateSuperAdminProfileDto request);
+        Task<ApiResponse> ChangeMyPasswordAsync(ChangePasswordDto request);
     }
 }

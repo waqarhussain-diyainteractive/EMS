@@ -105,5 +105,13 @@ namespace EducationalManagementSystem.API.Controllers
             var result = await _userService.UpdateMySuperAdminProfileAsync(request);
             return StatusCode(result.StatusCode, result);
         }
+
+        [HttpPut("profile/me/change-password")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.Faculty)},{nameof(UserRole.HR)}")]
+        public async Task<IActionResult> ChangeMyPassword([FromBody] ChangePasswordDto request)
+        {
+            var result = await _userService.ChangeMyPasswordAsync(request);
+            return StatusCode(result.StatusCode, result);
+        }
     }
 }

@@ -241,6 +241,29 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return new ApiResponse<UserDto> { Success = true, Data = MapUserToDto(user), Message = SuccessMessages.PROFILE_UPDATED, StatusCode = (int)HttpStatusCode.OK };
         }
 
+        public async Task<ApiResponse> ChangeMyPasswordAsync(ChangePasswordDto request)
+        {
+            var currentUserId = GetCurrentUserId();
+            if (currentUserId == null)
+                return new ApiResponse { Success = false, Message = "Invalid user token.", StatusCode = (int)HttpStatusCode.Unauthorized };
+
+            var user = await _userRepository.GetByIdAsync(currentUserId.Value);
+            if (user == null || user.PasswordHash == null)
+                return new ApiResponse { Success = false, Message = ErrorMessages.USER_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+
+            // Verify the old password
+            if (!PasswordHasher.Verify(request.OldPassword, user.PasswordHash))
+            {
+                return new ApiResponse { Success = false, Message = "Incorrect current password.", StatusCode = (int)HttpStatusCode.BadRequest };
+            }
+
+            // Hash and set the new password
+            user.PasswordHash = PasswordHasher.Hash(request.NewPassword);
+            await _userRepository.UpdateAsync(user);
+
+            return new ApiResponse { Success = true, Message = "Password changed successfully.", StatusCode = (int)HttpStatusCode.OK };
+        }
+
         private async Task<string> SaveProfilePictureAsync(IFormFile file)
         {
             string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "profiles");
