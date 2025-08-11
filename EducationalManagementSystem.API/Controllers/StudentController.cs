@@ -74,5 +74,29 @@ namespace EducationalManagementSystem.API.Controllers
             var result = await _studentService.BulkUploadStudentsAsync(file);
             return StatusCode(result.StatusCode, result);
         }
+
+        [HttpGet("my-enrollments/feedback")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}, {nameof(UserRole.Student)}")]
+        public async Task<IActionResult> GetMyEnrollmentsForFeedback()
+        {
+            var result = await _studentService.GetMyEnrollmentsForFeedbackAsync();
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpPost("{studentProfileId}/enrollments")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        public async Task<IActionResult> EnrollStudent(int studentProfileId, [FromBody] EnrollStudentDto request)
+        {
+            var result = await _studentService.EnrollStudentAsync(studentProfileId, request);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpDelete("enrollments/{enrollmentId}")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        public async Task<IActionResult> CancelEnrollment(int enrollmentId)
+        {
+            var result = await _studentService.CancelEnrollmentAsync(enrollmentId);
+            return StatusCode(result.StatusCode, result);
+        }
     }
 }

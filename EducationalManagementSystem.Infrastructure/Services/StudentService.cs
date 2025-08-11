@@ -12,7 +12,9 @@ using EducationalManagementSystem.Shared.DTOs.User;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using System.Net;
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 
 namespace EducationalManagementSystem.Infrastructure.Services
@@ -23,17 +25,20 @@ namespace EducationalManagementSystem.Infrastructure.Services
         private readonly IStudentProfileRepository _studentProfileRepository;
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly ApplicationDbContext _context;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public StudentService(
             IStudentUserRepository studentUserRepository,
             IStudentProfileRepository studentProfileRepository,
             IWebHostEnvironment webHostEnvironment,
-            ApplicationDbContext context)
+            ApplicationDbContext context,
+            IHttpContextAccessor httpContextAccessor)
         {
             _studentUserRepository = studentUserRepository;
             _studentProfileRepository = studentProfileRepository;
             _webHostEnvironment = webHostEnvironment;
             _context = context;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<ApiResponse<List<StudentDto>>> GetAllStudentsAsync(PaginationFilter filter)
@@ -326,7 +331,118 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
             return new ApiResponse<BulkUploadResponseDto> { Success = true, Data = response, Message = "Bulk upload process completed.", StatusCode = (int)HttpStatusCode.OK };
         }
-        
+
+        public async Task<ApiResponse<List<StudentEnrollmentListDto>>> GetMyEnrollmentsForFeedbackAsync()
+        {
+            var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdClaim, out var studentUserId))
+            {
+                return new ApiResponse<List<StudentEnrollmentListDto>> { Success = false, Message = "Invalid user token.", StatusCode = (int)HttpStatusCode.Unauthorized };
+            }
+
+            var studentProfile = (await _studentProfileRepository.FindAsync(p => p.StudentUserId == studentUserId)).FirstOrDefault();
+            if (studentProfile == null)
+            {
+                return new ApiResponse<List<StudentEnrollmentListDto>> { Success = false, Message = ErrorMessages.STUDENT_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+            }
+
+            // 1. Get a list of all enrollment IDs that this student has already submitted feedback for.
+            var feedbackSubmittedIds = await _context.StudentFeedbacks
+                .Where(f => f.StudentTrade.StudentProfileId == studentProfile.Id)
+                .Select(f => f.StudentTradeId)
+                .Distinct()
+                .ToListAsync();
+
+            // 2. Get all enrollments for this student where the ID is NOT in the list of submitted IDs.
+            var enrollments = await _context.StudentTrades
+                .Include(st => st.TradeBatch.ExaminationBoardTrade.Trade)
+                .Include(st => st.TradeBatch.ExaminationBoardTrade.ExaminationBoard)
+                .Where(st => st.StudentProfileId == studentProfile.Id && !feedbackSubmittedIds.Contains(st.Id))
+                .Select(st => new StudentEnrollmentListDto
+                {
+                    StudentTradeId = st.Id,
+                    DisplayName = $"{st.TradeBatch.ExaminationBoardTrade.Trade.Name} ({st.TradeBatch.BatchNumber})"
+                })
+                .ToListAsync();
+
+            return new ApiResponse<List<StudentEnrollmentListDto>> { Success = true, Data = enrollments, StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        public async Task<ApiResponse<StudentTradeDto>> EnrollStudentAsync(int studentProfileId, EnrollStudentDto request)
+        {
+            var studentProfile = await _studentProfileRepository.GetByIdAsync(studentProfileId);
+            if (studentProfile == null)
+                return new ApiResponse<StudentTradeDto> { Success = false, Message = ErrorMessages.STUDENT_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+
+            var tradeBatch = await _context.TradeBatches.FindAsync(request.TradeBatchId);
+            if (tradeBatch == null)
+                return new ApiResponse<StudentTradeDto> { Success = false, Message = ErrorMessages.BATCH_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
+
+            if (tradeBatch.CurrentStudents >= tradeBatch.MaxStudents)
+                return new ApiResponse<StudentTradeDto> { Success = false, Message = $"Batch '{tradeBatch.BatchNumber}' is full.", StatusCode = (int)HttpStatusCode.BadRequest };
+
+            var alreadyEnrolled = await _context.StudentTrades.AnyAsync(st => st.StudentProfileId == studentProfileId && st.TradeBatchId == request.TradeBatchId);
+            if (alreadyEnrolled)
+                return new ApiResponse<StudentTradeDto> { Success = false, Message = "Student is already enrolled in this batch.", StatusCode = (int)HttpStatusCode.BadRequest };
+
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var enrollment = new StudentTrade
+                {
+                    StudentProfileId = studentProfileId,
+                    TradeBatchId = request.TradeBatchId,
+                    EnrollmentDate = DateTime.UtcNow,
+                    IsActive = true
+                };
+                _context.StudentTrades.Add(enrollment);
+
+                tradeBatch.CurrentStudents = (tradeBatch.CurrentStudents ?? 0) + 1;
+                _context.TradeBatches.Update(tradeBatch);
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                // You would need a MapToDto method for StudentTradeDto here
+                return new ApiResponse<StudentTradeDto> { Success = true, Message = "Student enrolled successfully.", StatusCode = (int)HttpStatusCode.Created };
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return new ApiResponse<StudentTradeDto> { Success = false, Message = $"An error occurred: {ex.Message}", StatusCode = (int)HttpStatusCode.InternalServerError };
+            }
+        }
+
+        public async Task<ApiResponse> CancelEnrollmentAsync(int enrollmentId)
+        {
+            var enrollment = await _context.StudentTrades.Include(st => st.TradeBatch).FirstOrDefaultAsync(st => st.Id == enrollmentId);
+            if (enrollment == null)
+                return new ApiResponse { Success = false, Message = "Enrollment record not found.", StatusCode = (int)HttpStatusCode.NotFound };
+
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                // Decrease the student count in the batch
+                if (enrollment.TradeBatch.CurrentStudents > 0)
+                {
+                    enrollment.TradeBatch.CurrentStudents--;
+                }
+
+                // Remove the enrollment record
+                _context.StudentTrades.Remove(enrollment);
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return new ApiResponse { Success = true, Message = "Enrollment cancelled successfully.", StatusCode = (int)HttpStatusCode.OK };
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return new ApiResponse { Success = false, Message = $"An error occurred: {ex.Message}", StatusCode = (int)HttpStatusCode.InternalServerError };
+            }
+        }
+
         #region Helper Methods
         private async Task<string> SaveProfilePictureAsync(IFormFile file)
         {

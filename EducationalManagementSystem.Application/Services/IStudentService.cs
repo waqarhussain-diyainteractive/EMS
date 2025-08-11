@@ -14,5 +14,8 @@ namespace EducationalManagementSystem.Application.Services
         Task<ApiResponse> DeleteStudentAsync(int id);
         Task<ApiResponse<BulkUploadResponseDto>> BulkUploadStudentsAsync(IFormFile file);
         Task<ApiResponse<StudentDto>> UpdateStudentAccountAsync(int studentProfileId, UpdateStudentAccountDto request);
+        Task<ApiResponse<List<StudentEnrollmentListDto>>> GetMyEnrollmentsForFeedbackAsync();
+        Task<ApiResponse<StudentTradeDto>> EnrollStudentAsync(int studentProfileId, EnrollStudentDto request);
+        Task<ApiResponse> CancelEnrollmentAsync(int enrollmentId);
     }
 }
