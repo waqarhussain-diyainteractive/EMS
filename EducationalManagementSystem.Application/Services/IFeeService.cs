@@ -6,6 +6,8 @@ namespace EducationalManagementSystem.Application.Services
     public interface IFeeService
     {
         Task<ApiResponse<FeeTransactionDto>> RecordPaymentAsync(RecordPaymentDto request);
-        // We can add methods like GetStudentFeeHistoryAsync(int studentProfileId) later
+        Task<ApiResponse<List<FeeTransactionDto>>> GetAllTransactionsAsync(PaginationFilter filter);
+        Task<ApiResponse<FeeTransactionDto>> UpdateTransactionAsync(int id, UpdateFeeTransactionDto request);
+        Task<ApiResponse> DeleteTransactionAsync(int id);
     }
 }

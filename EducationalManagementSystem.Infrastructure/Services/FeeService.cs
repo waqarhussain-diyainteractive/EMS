@@ -14,7 +14,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
     {
         private readonly IStudentProfileRepository _studentProfileRepository;
         private readonly IFeeTransactionRepository _feeTransactionRepository;
-        private readonly ApplicationDbContext _context; // For transactions
+        private readonly ApplicationDbContext _context;
 
         public FeeService(
             IStudentProfileRepository studentProfileRepository,
@@ -89,6 +89,52 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 await transaction.RollbackAsync();
                 return new ApiResponse<FeeTransactionDto> { Success = false, Message = $"An error occurred: {ex.Message}", StatusCode = (int)HttpStatusCode.InternalServerError };
             }
+        }
+
+        public async Task<ApiResponse<List<FeeTransactionDto>>> GetAllTransactionsAsync(PaginationFilter filter)
+        {
+            var result = await _feeTransactionRepository.GetPaginatedTransactionsAsync(filter);
+            var dtos = result.Data.Select(t => MapTransactionToDto(t, t.StudentProfile.Name)).ToList();
+            var paginationInfo = new PaginationInfo
+            {
+                TotalRecords = result.TotalRecords,
+                PageNumber = filter.PageNumber,
+                PageSize = filter.PageSize,
+                TotalPages = (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize)
+            };
+            return new ApiResponse<List<FeeTransactionDto>> { Success = true, Data = dtos, Pagination = paginationInfo, StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        public async Task<ApiResponse<FeeTransactionDto>> UpdateTransactionAsync(int id, UpdateFeeTransactionDto request)
+        {
+            var transaction = await _feeTransactionRepository.GetByIdAsync(id);
+            if (transaction == null)
+                return new ApiResponse<FeeTransactionDto> { Success = false, Message = "Fee transaction not found.", StatusCode = (int)HttpStatusCode.NotFound };
+
+            transaction.Amount = request.Amount;
+            transaction.DiscountAmount = request.DiscountAmount;
+            transaction.FinalAmount = request.Amount - (request.DiscountAmount ?? 0);
+            transaction.PaymentMethod = request.PaymentMethod;
+            transaction.TransactionReference = request.TransactionReference;
+            transaction.Remarks = request.Remarks;
+            transaction.Status = request.Status;
+
+            await _feeTransactionRepository.UpdateAsync(transaction);
+
+            var studentProfile = await _studentProfileRepository.GetByIdAsync(transaction.StudentProfileId);
+            return new ApiResponse<FeeTransactionDto> { Success = true, Data = MapTransactionToDto(transaction, studentProfile.Name), Message = SuccessMessages.UPDATED_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        public async Task<ApiResponse> DeleteTransactionAsync(int id)
+        {
+            var transaction = await _feeTransactionRepository.GetByIdAsync(id);
+            if (transaction == null)
+                return new ApiResponse { Success = false, Message = "Fee transaction not found.", StatusCode = (int)HttpStatusCode.NotFound };
+
+            // Be cautious with this. Deleting financial records is often not recommended.
+            // A soft delete (IsDeleted flag) might be a better long-term solution.
+            await _feeTransactionRepository.DeleteAsync(transaction);
+            return new ApiResponse { Success = true, Message = SuccessMessages.DELETED_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
         }
 
         private async Task<string> GenerateNextGrNumberAsync()

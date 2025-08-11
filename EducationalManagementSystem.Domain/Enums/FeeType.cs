@@ -6,7 +6,6 @@
         MonthlyFee = 2,
         TuitionFee = 3,
         ExaminationFee = 4,
-        RegistrationFee = 5,
-        OtherFee = 6
+        OtherFee = 5
     }
 }
