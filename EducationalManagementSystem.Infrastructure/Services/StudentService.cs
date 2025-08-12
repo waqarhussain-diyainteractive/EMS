@@ -41,13 +41,20 @@ namespace EducationalManagementSystem.Infrastructure.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<ApiResponse<List<StudentDto>>> GetAllStudentsAsync(PaginationFilter filter)
+        public async Task<ApiResponse<List<StudentDto>>> GetAllStudentsAsync(StudentPaginationFilter filter)
         {
-            // This can be enhanced with DB-level pagination later
-            var students = await _studentProfileRepository.GetAllStudentsWithUserAsync();
-            var studentDtos = students.Select(MapStudentToDto).ToList();
-            var pagedData = studentDtos.Skip((filter.PageNumber - 1) * filter.PageSize).Take(filter.PageSize).ToList();
-            return new ApiResponse<List<StudentDto>> { Success = true, Data = pagedData, StatusCode = (int)HttpStatusCode.OK };
+            var result = await _studentProfileRepository.GetAllStudentsWithUserAsync(filter);
+            var studentDtos = result.Data.Select(MapStudentToDto).ToList();
+            var paginationInfo = new PaginationInfo
+            {
+                TotalRecords = result.TotalRecords,
+                PageNumber = filter.PageNumber,
+                PageSize = filter.PageSize,
+                TotalPages = (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize),
+                HasPreviousPage = filter.PageNumber > 1,
+                HasNextPage = filter.PageNumber < (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize)
+            };
+            return new ApiResponse<List<StudentDto>> { Success = true, Data = studentDtos, Pagination = paginationInfo, StatusCode = (int)HttpStatusCode.OK };
         }
 
         public async Task<ApiResponse<StudentDto>> GetStudentByIdAsync(int id)

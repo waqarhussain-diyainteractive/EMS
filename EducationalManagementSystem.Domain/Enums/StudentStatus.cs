@@ -6,7 +6,6 @@
         Inactive = 2,
         Graduated = 3,
         Dropout = 4,
-        Suspended = 5,
-        Pending = 6,
+        Pending = 5,
     }
 }

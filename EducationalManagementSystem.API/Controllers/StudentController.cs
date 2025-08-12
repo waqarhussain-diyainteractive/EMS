@@ -21,7 +21,7 @@ namespace EducationalManagementSystem.API.Controllers
 
         [HttpGet]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
-        public async Task<IActionResult> GetAllStudents([FromQuery] PaginationFilter filter)
+        public async Task<IActionResult> GetAllStudents([FromQuery] StudentPaginationFilter filter)
         {
             var result = await _studentService.GetAllStudentsAsync(filter);
             return StatusCode(result.StatusCode, result);

@@ -8,7 +8,7 @@ namespace EducationalManagementSystem.Application.Services
     public interface IStudentService
     {
         Task<ApiResponse<StudentDto>> CreateStudentAsync(CreateStudentDto request);
-        Task<ApiResponse<List<StudentDto>>> GetAllStudentsAsync(PaginationFilter filter);
+        Task<ApiResponse<List<StudentDto>>> GetAllStudentsAsync(StudentPaginationFilter filter);
         Task<ApiResponse<StudentDto>> GetStudentByIdAsync(int id);
         Task<ApiResponse<StudentDto>> UpdateStudentAsync(int id, UpdateStudentDto request);
         Task<ApiResponse> DeleteStudentAsync(int id);
