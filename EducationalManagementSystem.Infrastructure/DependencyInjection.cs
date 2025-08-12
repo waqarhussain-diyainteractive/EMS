@@ -42,6 +42,7 @@ namespace EducationalManagementSystem.Infrastructure
             services.AddScoped<IConsumableService, ConsumableService>();
             services.AddScoped<IConsumableUsageService, ConsumableUsageService>();
             services.AddScoped<IRoleService, RoleService>();
+            services.AddScoped<IDashboardService, DashboardService>();
 
             return services;
         }
