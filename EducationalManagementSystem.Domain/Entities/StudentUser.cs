@@ -5,8 +5,8 @@ namespace EducationalManagementSystem.Domain.Entities
 {
     public class StudentUser : BaseEntity
     {
+        public string? PhoneNumber { get; set; }
         public string Email { get; set; } = string.Empty;
-        public string PhoneNumber { get; set; } = string.Empty;
         public string PasswordHash { get; set; } = string.Empty;
         public string? ProfilePicture { get; set; }
         public bool IsActive { get; set; } = false;

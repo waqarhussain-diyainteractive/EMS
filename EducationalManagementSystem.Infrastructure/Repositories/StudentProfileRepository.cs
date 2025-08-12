@@ -13,6 +13,7 @@ namespace EducationalManagementSystem.Infrastructure.Repositories
         {
             return await _context.StudentProfiles
                 .Include(p => p.StudentUser)
+                .Include(p => p.Documents)
                 .Include(p => p.StudentTrades)
                     .ThenInclude(st => st.TradeBatch)
                         .ThenInclude(tb => tb.ExaminationBoardTrade)
@@ -28,6 +29,7 @@ namespace EducationalManagementSystem.Infrastructure.Repositories
         {
             return await _context.StudentProfiles
                 .Include(p => p.StudentUser)
+                .Include(p => p.Documents)
                 .Include(p => p.StudentTrades)
                     .ThenInclude(st => st.TradeBatch)
                         .ThenInclude(tb => tb.ExaminationBoardTrade)

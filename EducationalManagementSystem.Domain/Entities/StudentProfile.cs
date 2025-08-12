@@ -29,5 +29,6 @@ namespace EducationalManagementSystem.Domain.Entities
         public virtual ICollection<StudentTrade> StudentTrades { get; set; } = new List<StudentTrade>();
         public virtual ICollection<FeeTransaction> FeeTransactions { get; set; } = new List<FeeTransaction>();
         public virtual ICollection<StudentFeedback> StudentFeedbacks { get; set; } = new List<StudentFeedback>();
+        public virtual ICollection<StudentDocument> Documents { get; set; } = new List<StudentDocument>();
     }
 }

@@ -33,6 +33,7 @@ namespace EducationalManagementSystem.Infrastructure.Data
         public DbSet<ConsumableUsage> ConsumableUsages { get; set; }
         public DbSet<Configuration> Configurations { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<StudentDocument> StudentDocuments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

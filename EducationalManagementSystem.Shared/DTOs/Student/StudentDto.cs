@@ -25,6 +25,7 @@ namespace EducationalManagementSystem.Shared.DTOs.Student
         public bool? IsFeePaid { get; set; }
         public StudentStatus Status { get; set; }
 
+        public List<StudentDocumentDto> Documents { get; set; } = new List<StudentDocumentDto>();
         public List<StudentTradeDto> Enrollments { get; set; } = new List<StudentTradeDto>();
         public UserDto User { get; set; } = null!;
     }

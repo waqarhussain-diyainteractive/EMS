@@ -723,6 +723,51 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.StudentDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeletedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DocumentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("StudentProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentProfileId");
+
+                    b.ToTable("StudentDocuments");
+                });
+
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.StudentFeedback", b =>
                 {
                     b.Property<int>("Id")
@@ -1267,7 +1312,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "OkV2rulrIx8CIk8RRlSvZy7juy4uargja70NwimwFPizAUpwEZr3aan3zCEVqbJI",
+                            PasswordHash = "XWf+ASZuzkkJCiTfVbaF/njFZa7YTlkN19nIJHrGyQiUndqyMJ/9H5xZBfpnylr7",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });
@@ -1385,6 +1430,17 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.Navigation("StudentProfile");
                 });
 
+            modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.StudentDocument", b =>
+                {
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.StudentProfile", "StudentProfile")
+                        .WithMany("Documents")
+                        .HasForeignKey("StudentProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudentProfile");
+                });
+
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.StudentFeedback", b =>
                 {
                     b.HasOne("EducationalManagementSystem.Domain.Entities.StudentProfile", null)
@@ -1480,6 +1536,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.StudentProfile", b =>
                 {
+                    b.Navigation("Documents");
+
                     b.Navigation("FeeTransactions");
 
                     b.Navigation("StudentFeedbacks");
