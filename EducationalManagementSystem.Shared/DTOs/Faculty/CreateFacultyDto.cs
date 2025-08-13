@@ -16,9 +16,6 @@ namespace EducationalManagementSystem.Shared.DTOs.Faculty
         public string? Email { get; set; }
         public string? Password { get; set; }
 
-        // Faculty Profile Info
-        [Required]
-        public string EmployeeId { get; set; } = string.Empty;
         [Required]
         public string CNIC { get; set; } = string.Empty;
         public DateTime? DateOfBirth { get; set; }

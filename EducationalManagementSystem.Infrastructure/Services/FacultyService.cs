@@ -12,6 +12,7 @@ using EducationalManagementSystem.Shared.DTOs.User;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using System.Net;
 using System.Text.RegularExpressions;
 
@@ -57,8 +58,6 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 return new ApiResponse<FacultyDto> { Success = false, Message = ErrorMessages.EMAIL_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
             if (!await _userRepository.IsPhoneNumberUniqueAsync(request.PhoneNumber))
                 return new ApiResponse<FacultyDto> { Success = false, Message = ErrorMessages.PHONE_ALREADY_EXISTS, StatusCode = (int)HttpStatusCode.BadRequest };
-            if (!await _facultyRepository.IsEmployeeIdUniqueAsync(request.EmployeeId))
-                return new ApiResponse<FacultyDto> { Success = false, Message = "Employee ID already exists.", StatusCode = (int)HttpStatusCode.BadRequest };
             if (!await _facultyRepository.IsCNICUniqueAsync(request.CNIC))
                 return new ApiResponse<FacultyDto> { Success = false, Message = "A faculty member with this CNIC already exists.", StatusCode = (int)HttpStatusCode.BadRequest };
 
@@ -89,7 +88,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
             var facultyProfile = new Faculty
             {
                 UserId = createdUser.Id,
-                EmployeeId = request.EmployeeId,
+                EmployeeId = await GenerateNextEmployeeIdAsync(),
                 CNIC = request.CNIC,
                 DateOfBirth = request.DateOfBirth ?? DateTime.UtcNow.AddYears(-25),
                 Gender = request.Gender,
@@ -371,6 +370,24 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 Status = faculty.Status,
                 User = MapUserToDto(faculty.User)
             };
+        }
+
+        private async Task<string> GenerateNextEmployeeIdAsync()
+        {
+            const string prefix = "EMP-";
+            var lastFaculty = await _context.Faculties
+                .OrderByDescending(f => f.Id)
+                .FirstOrDefaultAsync();
+
+            if (lastFaculty == null)
+            {
+                return $"{prefix}001";
+            }
+
+            // A simple approach: increment the last created ID.
+            // For a more robust system, you might parse the number from the last EmployeeId string.
+            var nextId = lastFaculty.Id + 1;
+            return $"{prefix}{nextId:D3}"; // Formats the number with leading zeros, e.g., EMP-001, EMP-010, EMP-100
         }
         #endregion
     }
