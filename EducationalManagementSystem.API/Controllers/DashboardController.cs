@@ -1,5 +1,4 @@
 ﻿using EducationalManagementSystem.Application.Services;
-using EducationalManagementSystem.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,7 +6,7 @@ namespace EducationalManagementSystem.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+    [Authorize]
     public class DashboardController : ControllerBase
     {
         private readonly IDashboardService _dashboardService;
@@ -17,11 +16,12 @@ namespace EducationalManagementSystem.API.Controllers
             _dashboardService = dashboardService;
         }
 
-        [HttpGet("stats")]
-        public async Task<IActionResult> GetStats()
+        [HttpGet("data")]
+        public async Task<IActionResult> GetData()
         {
-            var result = await _dashboardService.GetDashboardStatsAsync();
+            var result = await _dashboardService.GetDashboardDataAsync();
             return StatusCode(result.StatusCode, result);
         }
     }
 }
+

@@ -5,6 +5,6 @@ namespace EducationalManagementSystem.Application.Services
 {
     public interface IDashboardService
     {
-        Task<ApiResponse<DashboardStatsDto>> GetDashboardStatsAsync();
+        Task<ApiResponse<DashboardDto>> GetDashboardDataAsync();
     }
 }
