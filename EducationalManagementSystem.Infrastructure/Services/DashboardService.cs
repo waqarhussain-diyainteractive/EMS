@@ -23,6 +23,25 @@ namespace EducationalManagementSystem.Infrastructure.Services
             var startOfMonth = new DateTime(today.Year, today.Month, 1);
             var endOfMonth = startOfMonth.AddMonths(1).AddDays(-1);
 
+            // Fetch active and upcoming batches in one query
+            var relevantBatches = await _context.TradeBatches
+                .Where(b => b.Status == BatchStatus.Active || b.Status == BatchStatus.Upcoming)
+                .Include(b => b.ExaminationBoardTrade.Trade)
+                .Select(b => new BatchDetailDto
+                {
+                    Id = b.Id,
+                    BatchNumber = b.BatchNumber,
+                    TradeName = b.ExaminationBoardTrade.Trade.Name,
+                    CurrentStudents = b.CurrentStudents ?? 0,
+                    MaxStudents = b.MaxStudents ?? 0,
+                    StartDate = b.StartDate ?? default,
+                    EndDate = b.EndDate ?? default,
+                    Status = b.Status
+                })
+                .OrderByDescending(b => b.Status)
+                .ThenBy(b => b.StartDate)
+                .ToListAsync();
+
             var dashboardData = new DashboardDto
             {
                 TotalStudents = await _context.StudentProfiles.CountAsync(),
@@ -36,21 +55,10 @@ namespace EducationalManagementSystem.Infrastructure.Services
                     .Where(ft => ft.PaymentDate >= startOfMonth && ft.PaymentDate <= endOfMonth)
                     .SumAsync(ft => ft.FinalAmount),
 
-                ActiveBatches = await _context.TradeBatches
-                    .Where(b => b.Status == BatchStatus.Active)
-                    .Include(b => b.ExaminationBoardTrade.Trade)
-                    .Select(b => new ActiveBatchDto
-                    {
-                        Id = b.Id,
-                        BatchNumber = b.BatchNumber,
-                        TradeName = b.ExaminationBoardTrade.Trade.Name,
-                        CurrentStudents = b.CurrentStudents ?? 0,
-                        MaxStudents = b.MaxStudents ?? 0,
-                        StartDate = b.StartDate ?? default,
-                        EndDate = b.EndDate ?? default
-                    })
-                    .OrderBy(b => b.TradeName)
-                    .ToListAsync()
+                // --- NEW: Calculate counts from the fetched list ---
+                ActiveBatchesCount = relevantBatches.Count(b => b.Status == BatchStatus.Active),
+                UpcomingBatchesCount = relevantBatches.Count(b => b.Status == BatchStatus.Upcoming),
+                Batches = relevantBatches
             };
 
             return new ApiResponse<DashboardDto> { Success = true, Data = dashboardData, StatusCode = (int)HttpStatusCode.OK };

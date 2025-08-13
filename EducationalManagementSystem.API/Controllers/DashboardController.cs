@@ -24,4 +24,3 @@ namespace EducationalManagementSystem.API.Controllers
         }
     }
 }
-

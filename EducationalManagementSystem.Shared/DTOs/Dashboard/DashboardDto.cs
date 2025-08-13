@@ -1,4 +1,6 @@
-﻿namespace EducationalManagementSystem.Shared.DTOs.Dashboard
+﻿using EducationalManagementSystem.Domain.Enums;
+
+namespace EducationalManagementSystem.Shared.DTOs.Dashboard
 {
     public class DashboardDto
     {
@@ -9,10 +11,12 @@
         public int TotalConsumables { get; set; }
         public int TotalFeedbacks { get; set; }
         public decimal CurrentMonthFeeCollection { get; set; }
-        public List<ActiveBatchDto> ActiveBatches { get; set; } = new List<ActiveBatchDto>();
+        public int ActiveBatchesCount { get; set; }
+        public int UpcomingBatchesCount { get; set; }
+        public List<BatchDetailDto> Batches { get; set; } = new List<BatchDetailDto>();
     }
 
-    public class ActiveBatchDto
+    public class BatchDetailDto
     {
         public int Id { get; set; }
         public string BatchNumber { get; set; } = string.Empty;
@@ -21,5 +25,6 @@
         public int MaxStudents { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
+        public BatchStatus Status { get; set; }
     }
 }
