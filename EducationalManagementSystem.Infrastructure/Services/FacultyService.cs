@@ -1,9 +1,12 @@
-﻿using EducationalManagementSystem.Application.IRepositories;
+﻿using ClosedXML.Excel;
+using EducationalManagementSystem.Application.IRepositories;
 using EducationalManagementSystem.Application.Services;
 using EducationalManagementSystem.Application.Utils;
 using EducationalManagementSystem.Domain.Entities;
 using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Infrastructure.Data;
 using EducationalManagementSystem.Shared.Constants;
+using EducationalManagementSystem.Shared.DTOs.Common;
 using EducationalManagementSystem.Shared.DTOs.Faculty;
 using EducationalManagementSystem.Shared.DTOs.User;
 using EducationalManagementSystem.Shared.Models;
@@ -20,17 +23,20 @@ namespace EducationalManagementSystem.Infrastructure.Services
         private readonly IFacultyRepository _facultyRepository;
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly ApplicationDbContext _context;
 
         public FacultyService(
             IUserRepository userRepository,
             IFacultyRepository facultyRepository,
             IWebHostEnvironment webHostEnvironment,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            ApplicationDbContext context)
         {
             _userRepository = userRepository;
             _facultyRepository = facultyRepository;
             _webHostEnvironment = webHostEnvironment;
             _httpContextAccessor = httpContextAccessor;
+            _context = context;
         }
 
         public async Task<ApiResponse<FacultyDto>> CreateFacultyAsync(CreateFacultyDto request)
@@ -191,6 +197,134 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return new ApiResponse { Success = true, Message = SuccessMessages.DELETED_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
         }
 
+        public async Task<ApiResponse<BulkUploadResponseDto>> BulkUploadFacultyAsync(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return new ApiResponse<BulkUploadResponseDto> { Success = false, Message = "File not selected or is empty.", StatusCode = (int)HttpStatusCode.BadRequest };
+
+            var response = new BulkUploadResponseDto();
+            var facultyToCreate = new List<Faculty>();
+            var usersToCreate = new List<User>();
+
+            using (var stream = new MemoryStream())
+            {
+                await file.CopyToAsync(stream);
+                using (var workbook = new XLWorkbook(stream))
+                {
+                    var worksheet = workbook.Worksheets.FirstOrDefault();
+                    if (worksheet == null)
+                        return new ApiResponse<BulkUploadResponseDto> { Success = false, Message = "Excel file is empty or invalid.", StatusCode = (int)HttpStatusCode.BadRequest };
+
+                    var rowCount = worksheet.RowsUsed().Count();
+                    response.TotalRecords = rowCount > 1 ? rowCount - 1 : 0;
+
+                    for (int i = 2; i <= rowCount; i++)
+                    {
+                        var row = worksheet.Row(i);
+                        try
+                        {
+                            // --- Read all 12 columns from the Excel file ---
+                            var employeeId = row.Cell(1).GetValue<string>();
+                            var name = row.Cell(2).GetValue<string>();
+                            var phone = row.Cell(3).GetValue<string>();
+                            var cnic = row.Cell(4).GetValue<string>();
+                            var qualification = row.Cell(5).GetValue<string>();
+                            var experience = row.Cell(6).GetValue<string>();
+                            var genderStr = row.Cell(7).GetValue<string>();
+                            var dateOfBirth = row.Cell(8).GetValue<DateTime?>();
+                            var joiningDate = row.Cell(9).GetValue<DateTime?>();
+                            var salary = row.Cell(10).GetValue<decimal?>();
+                            var maritalStatusStr = row.Cell(11).GetValue<string>();
+                            var referenceEmployeeId = row.Cell(12).GetValue<string>();
+
+                            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(phone) || string.IsNullOrWhiteSpace(employeeId))
+                                throw new Exception("Name, Phone, and EmployeeId are required.");
+
+                            // --- Validation ---
+                            if (!await _userRepository.IsPhoneNumberUniqueAsync(phone) || usersToCreate.Any(u => u.PhoneNumber == phone))
+                                throw new Exception($"Phone number '{phone}' already exists.");
+                            if (!await _facultyRepository.IsEmployeeIdUniqueAsync(employeeId) || facultyToCreate.Any(f => f.EmployeeId == employeeId))
+                                throw new Exception($"Employee ID '{employeeId}' already exists.");
+                            if (!string.IsNullOrEmpty(cnic) && (!await _facultyRepository.IsCNICUniqueAsync(cnic) || facultyToCreate.Any(f => f.CNIC == cnic)))
+                                throw new Exception($"CNIC '{cnic}' already exists.");
+                            if (!string.IsNullOrEmpty(referenceEmployeeId) && !await _facultyRepository.ExistsAsync(f => f.EmployeeId == referenceEmployeeId))
+                                throw new Exception($"Reference Employee ID '{referenceEmployeeId}' not found.");
+
+                            // --- Enum Parsing ---
+                            if (!Enum.TryParse<Gender>(genderStr, true, out var gender))
+                                gender = Gender.Other; // Default value
+                            if (!Enum.TryParse<MaritalStatus>(maritalStatusStr, true, out var maritalStatus))
+                                maritalStatus = MaritalStatus.Unmarried; // Default value
+
+                            // --- Auto-generate credentials ---
+                            var sanitizedName = Regex.Replace(name.ToLower(), @"\s+", ".").Split('.').FirstOrDefault() ?? "user";
+                            var email = $"{sanitizedName}.{employeeId.ToLower()}@mailinator.com";
+                            var password = $"{sanitizedName}@123";
+
+                            if (!await _userRepository.IsEmailUniqueAsync(email) || usersToCreate.Any(u => u.Email == email))
+                                throw new Exception($"Generated email '{email}' already exists.");
+
+                            var user = new User
+                            {
+                                Name = name,
+                                Email = email,
+                                PhoneNumber = phone,
+                                PasswordHash = PasswordHasher.Hash(password),
+                                RoleId = (int)UserRole.Faculty,
+                                IsActive = true
+                            };
+                            usersToCreate.Add(user);
+
+                            var faculty = new Faculty
+                            {
+                                User = user,
+                                EmployeeId = employeeId,
+                                CNIC = cnic,
+                                Qualification = qualification,
+                                Experience = experience,
+                                Gender = gender,
+                                DateOfBirth = dateOfBirth,
+                                JoiningDate = joiningDate,
+                                Salary = salary,
+                                MaritalStatus = maritalStatus,
+                                ReferenceEmployeeId = string.IsNullOrWhiteSpace(referenceEmployeeId) ? null : referenceEmployeeId,
+                                Status = FacultyStatus.Active
+                            };
+                            facultyToCreate.Add(faculty);
+                        }
+                        catch (Exception ex)
+                        {
+                            response.FailedImports++;
+                            response.FailedRecords.Add(new FailedRecordDto { RowNumber = i, ErrorMessage = ex.Message });
+                        }
+                    }
+                }
+            }
+
+            if (facultyToCreate.Any())
+            {
+                using (var transaction = await _context.Database.BeginTransactionAsync())
+                {
+                    try
+                    {
+                        await _context.Users.AddRangeAsync(usersToCreate);
+                        await _context.Faculties.AddRangeAsync(facultyToCreate);
+                        await _context.SaveChangesAsync();
+                        await transaction.CommitAsync();
+                        response.SuccessfulImports = facultyToCreate.Count;
+                    }
+                    catch (Exception ex)
+                    {
+                        await transaction.RollbackAsync();
+                        return new ApiResponse<BulkUploadResponseDto> { Success = false, Message = $"A critical error occurred: {ex.Message}", Data = response, StatusCode = (int)HttpStatusCode.InternalServerError };
+                    }
+                }
+            }
+
+            return new ApiResponse<BulkUploadResponseDto> { Success = true, Data = response, Message = "Bulk upload process completed.", StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        #region Helper Methods
         private async Task<string> SaveProfilePictureAsync(IFormFile file)
         {
             string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "profiles");
@@ -238,5 +372,6 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 User = MapUserToDto(faculty.User)
             };
         }
+        #endregion
     }
 }

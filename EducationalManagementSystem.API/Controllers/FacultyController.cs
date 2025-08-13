@@ -60,5 +60,12 @@ namespace EducationalManagementSystem.API.Controllers
             var result = await _facultyService.DeleteFacultyAsync(id);
             return StatusCode(result.StatusCode, result);
         }
+
+        [HttpPost("bulk-upload")]
+        public async Task<IActionResult> BulkUploadFaculty(IFormFile file)
+        {
+            var result = await _facultyService.BulkUploadFacultyAsync(file);
+            return StatusCode(result.StatusCode, result);
+        }
     }
 }

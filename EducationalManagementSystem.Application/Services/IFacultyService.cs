@@ -1,4 +1,5 @@
-﻿using EducationalManagementSystem.Shared.DTOs.Faculty;
+﻿using EducationalManagementSystem.Shared.DTOs.Common;
+using EducationalManagementSystem.Shared.DTOs.Faculty;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Http;
 
@@ -11,5 +12,6 @@ namespace EducationalManagementSystem.Application.Services
         Task<ApiResponse<FacultyDto>> GetFacultyByIdAsync(int id);
         Task<ApiResponse<FacultyDto>> UpdateFacultyAsync(int id, UpdateFacultyDto request);
         Task<ApiResponse> DeleteFacultyAsync(int id);
+        Task<ApiResponse<BulkUploadResponseDto>> BulkUploadFacultyAsync(IFormFile file);
     }
 }
