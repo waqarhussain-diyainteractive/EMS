@@ -13,10 +13,14 @@ namespace EducationalManagementSystem.API.Controllers
     public class FacultyController : ControllerBase
     {
         private readonly IFacultyService _facultyService;
+        private readonly ITradeService _tradeService;
+        private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public FacultyController(IFacultyService facultyService)
+        public FacultyController(IFacultyService facultyService, ITradeService tradeService, IWebHostEnvironment webHostEnvironment)
         {
             _facultyService = facultyService;
+            _tradeService = tradeService;
+            _webHostEnvironment = webHostEnvironment;
         }
 
         // --- Admin Endpoints (For SuperAdmin and Admin roles) ---
@@ -66,6 +70,25 @@ namespace EducationalManagementSystem.API.Controllers
         {
             var result = await _facultyService.BulkUploadFacultyAsync(file);
             return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpGet("template")]
+        public IActionResult DownloadTemplate()
+        {
+            // 5. Construct the full path to the file within wwwroot
+            var filePath = Path.Combine(_webHostEnvironment.WebRootPath, "templates", "Faculty_Bulk_Upload_Template.xlsx");
+
+            // 6. Check if the file exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("Template file not found.");
+            }
+
+            // 7. Read the file into a byte array and return it
+            var fileBytes = System.IO.File.ReadAllBytes(filePath);
+            var mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+            return File(fileBytes, mimeType, "Faculty_Bulk_Upload_Template.xlsx");
         }
     }
 }

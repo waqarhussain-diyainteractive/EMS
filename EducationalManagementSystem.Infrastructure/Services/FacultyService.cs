@@ -218,7 +218,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
                     var rowCount = worksheet.RowsUsed().Count();
                     response.TotalRecords = rowCount > 1 ? rowCount - 1 : 0;
 
-                    for (int i = 2; i <= rowCount; i++)
+                    for (int i = 3; i <= rowCount; i++)
                     {
                         var row = worksheet.Row(i);
                         try

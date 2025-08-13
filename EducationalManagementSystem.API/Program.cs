@@ -109,7 +109,16 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 // This must be placed after UseHttpsRedirection and before UseAuthentication
 app.UseCors(MyAllowSpecificOrigins);
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        // This lambda is executed for every static file request.
+        // We add the CORS header to allow the frontend to access the file's data.
+        ctx.Context.Response.Headers.Append(
+            "Access-Control-Allow-Origin", $"http://localhost:5173");
+    }
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
