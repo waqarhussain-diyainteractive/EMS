@@ -23,20 +23,17 @@ namespace EducationalManagementSystem.Infrastructure.Services
         private readonly IUserRepository _userRepository;
         private readonly IFacultyRepository _facultyRepository;
         private readonly IWebHostEnvironment _webHostEnvironment;
-        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly ApplicationDbContext _context;
 
         public FacultyService(
             IUserRepository userRepository,
             IFacultyRepository facultyRepository,
             IWebHostEnvironment webHostEnvironment,
-            IHttpContextAccessor httpContextAccessor,
             ApplicationDbContext context)
         {
             _userRepository = userRepository;
             _facultyRepository = facultyRepository;
             _webHostEnvironment = webHostEnvironment;
-            _httpContextAccessor = httpContextAccessor;
             _context = context;
         }
 
@@ -70,40 +67,53 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 }
             }
 
-            var user = new User
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
             {
-                Name = request.Name,
-                Email = request.Email,
-                PhoneNumber = request.PhoneNumber,
-                PasswordHash = PasswordHasher.Hash(request.Password),
-                IsActive = false,
-                RoleId = (int)UserRole.Faculty
-            };
-            if (request.ProfilePicture != null)
-            {
-                user.ProfilePicture = await SaveProfilePictureAsync(request.ProfilePicture);
+                var user = new User
+                {
+                    Name = request.Name,
+                    Email = request.Email,
+                    PhoneNumber = request.PhoneNumber,
+                    PasswordHash = PasswordHasher.Hash(request.Password),
+                    IsActive = false,
+                    RoleId = (int)UserRole.Faculty
+                };
+                if (request.ProfilePicture != null)
+                {
+                    user.ProfilePicture = await SaveProfilePictureAsync(request.ProfilePicture);
+                }
+                _context.Users.Add(user);
+                await _context.SaveChangesAsync();
+
+                var facultyProfile = new Faculty
+                {
+                    UserId = user.Id,
+                    EmployeeId = await GenerateNextEmployeeIdAsync(),
+                    CNIC = request.CNIC,
+                    DateOfBirth = request.DateOfBirth ?? DateTime.UtcNow.AddYears(-25),
+                    Gender = request.Gender,
+                    Qualification = request.Qualification ?? "Not Provided",
+                    Experience = request.Experience ?? "Not Provided",
+                    MaritalStatus = request.MaritalStatus,
+                    ReferenceEmployeeId = request.ReferenceEmployeeId,
+                    JoiningDate = request.JoiningDate ?? DateTime.UtcNow,
+                    Salary = request.Salary ?? 0,
+                    Status = FacultyStatus.Active
+                };
+                _context.Faculties.Add(facultyProfile);
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                var fullFaculty = await _facultyRepository.GetFacultyByIdWithUserAsync(facultyProfile.Id);
+                return new ApiResponse<FacultyDto> { Success = true, Data = MapFacultyToDto(fullFaculty!), Message = "Faculty created successfully. Account must be verified to be activated.", StatusCode = (int)HttpStatusCode.Created };
             }
-            var createdUser = await _userRepository.AddAsync(user);
-
-            var facultyProfile = new Faculty
+            catch (Exception ex)
             {
-                UserId = createdUser.Id,
-                EmployeeId = await GenerateNextEmployeeIdAsync(),
-                CNIC = request.CNIC,
-                DateOfBirth = request.DateOfBirth ?? DateTime.UtcNow.AddYears(-25),
-                Gender = request.Gender,
-                Qualification = request.Qualification ?? "Not Provided",
-                Experience = request.Experience ?? "Not Provided",
-                MaritalStatus = request.MaritalStatus,
-                ReferenceEmployeeId = request.ReferenceEmployeeId,
-                JoiningDate = request.JoiningDate ?? DateTime.UtcNow,
-                Salary = request.Salary ?? 0,
-                Status = FacultyStatus.Active
-            };
-            await _facultyRepository.AddAsync(facultyProfile);
-
-            var fullFaculty = await _facultyRepository.GetFacultyByIdWithUserAsync(facultyProfile.Id);
-            return new ApiResponse<FacultyDto> { Success = true, Data = MapFacultyToDto(fullFaculty!), Message = "Faculty created successfully. Account must be verified to be activated.", StatusCode = (int)HttpStatusCode.Created };
+                await transaction.RollbackAsync(); // If anything fails, undo all changes
+                return new ApiResponse<FacultyDto> { Success = false, Message = $"An error occurred: {ex.Message}", StatusCode = (int)HttpStatusCode.InternalServerError };
+            }
         }
 
         public async Task<ApiResponse<List<FacultyDto>>> GetAllFacultyAsync(PaginationFilter filter)
@@ -375,20 +385,33 @@ namespace EducationalManagementSystem.Infrastructure.Services
         private async Task<string> GenerateNextEmployeeIdAsync()
         {
             const string prefix = "EMP-";
-            var lastFaculty = await _context.Faculties
-                .OrderByDescending(f => f.Id)
-                .FirstOrDefaultAsync();
+            var lastEmployeeId = await _context.Faculties
+                .Select(f => f.EmployeeId)
+                .ToListAsync();
 
-            if (lastFaculty == null)
+            if (!lastEmployeeId.Any())
             {
                 return $"{prefix}001";
             }
 
-            // A simple approach: increment the last created ID.
-            // For a more robust system, you might parse the number from the last EmployeeId string.
-            var nextId = lastFaculty.Id + 1;
-            return $"{prefix}{nextId:D3}"; // Formats the number with leading zeros, e.g., EMP-001, EMP-010, EMP-100
+            int maxId = 0;
+            foreach (var id in lastEmployeeId)
+            {
+                if (id.StartsWith(prefix))
+                {
+                    if (int.TryParse(id.Substring(prefix.Length), out int numericId))
+                    {
+                        if (numericId > maxId)
+                        {
+                            maxId = numericId;
+                        }
+                    }
+                }
+            }
+
+            return $"{prefix}{(maxId + 1):D3}";
         }
+
         #endregion
     }
 }
