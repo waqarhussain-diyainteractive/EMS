@@ -13,10 +13,12 @@ namespace EducationalManagementSystem.API.Controllers
     public class StudentsController : ControllerBase
     {
         private readonly IStudentService _studentService;
+        private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public StudentsController(IStudentService studentService)
+        public StudentsController(IStudentService studentService, IWebHostEnvironment webHostEnvironment)
         {
             _studentService = studentService;
+            _webHostEnvironment = webHostEnvironment;
         }
 
         [HttpGet]
@@ -73,6 +75,22 @@ namespace EducationalManagementSystem.API.Controllers
         {
             var result = await _studentService.BulkUploadStudentsAsync(file);
             return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpGet("student-template")]
+        public IActionResult DownloadStudentTemplate()
+        {
+            var filePath = Path.Combine(_webHostEnvironment.WebRootPath, "templates", "Student_Bulk_Upload_Template.xlsx");
+
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound("Student template file not found.");
+            }
+
+            var fileBytes = System.IO.File.ReadAllBytes(filePath);
+            var mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+            return File(fileBytes, mimeType, "Student_Bulk_Upload_Template.xlsx");
         }
 
         [HttpGet("my-enrollments/feedback")]

@@ -23,6 +23,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
     {
         private readonly IStudentUserRepository _studentUserRepository;
         private readonly IStudentProfileRepository _studentProfileRepository;
+        private readonly ITradeBatchRepository _batchRepository;
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly ApplicationDbContext _context;
         private readonly IHttpContextAccessor _httpContextAccessor;
@@ -30,12 +31,14 @@ namespace EducationalManagementSystem.Infrastructure.Services
         public StudentService(
             IStudentUserRepository studentUserRepository,
             IStudentProfileRepository studentProfileRepository,
+            ITradeBatchRepository batchRepository,
             IWebHostEnvironment webHostEnvironment,
             ApplicationDbContext context,
             IHttpContextAccessor httpContextAccessor)
         {
             _studentUserRepository = studentUserRepository;
             _studentProfileRepository = studentProfileRepository;
+            _batchRepository = batchRepository;
             _webHostEnvironment = webHostEnvironment;
             _context = context;
             _httpContextAccessor = httpContextAccessor;
@@ -304,12 +307,15 @@ namespace EducationalManagementSystem.Infrastructure.Services
             if (studentProfile == null)
                 return new ApiResponse { Success = false, Message = ErrorMessages.STUDENT_NOT_FOUND, StatusCode = (int)HttpStatusCode.NotFound };
 
-            // Deactivate the user account and soft-delete the profile
-            studentProfile.StudentUser.IsActive = false;
-            await _studentUserRepository.UpdateAsync(studentProfile.StudentUser);
-            await _studentProfileRepository.DeleteAsync(studentProfile);
+            // Soft-delete the student profile
+            studentProfile.IsDeleted = true;
+            await _studentProfileRepository.UpdateAsync(studentProfile);
 
-            return new ApiResponse { Success = true, Message = "Student deactivated and profile deleted.", StatusCode = (int)HttpStatusCode.OK };
+            // Deactivate the student user account
+            studentProfile.StudentUser.IsDeleted = true;
+            await _studentUserRepository.UpdateAsync(studentProfile.StudentUser);
+
+            return new ApiResponse { Success = true, Message = SuccessMessages.DELETED_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
         }
 
         public async Task<ApiResponse<StudentDto>> UpdateStudentAccountAsync(int studentProfileId, UpdateStudentAccountDto request)
@@ -341,40 +347,80 @@ namespace EducationalManagementSystem.Infrastructure.Services
             var studentUsersToCreate = new List<StudentUser>();
             var studentProfilesToCreate = new List<StudentProfile>();
 
+            // Cache trade batches to reduce database calls inside the loop
+            var tradeBatches = await _batchRepository.GetAllAsync();
+            var tradeBatchLookup = tradeBatches.ToDictionary(b => b.BatchNumber.ToLower(), b => b.Id);
+
+            // Cache gender string to enum for efficient conversion
+            var genderLookup = Enum.GetNames(typeof(Gender)).ToDictionary(s => s, s => (Gender)Enum.Parse(typeof(Gender), s, true));
+
+            // Read and parse all data from the Excel file first
             using (var stream = new MemoryStream())
             {
                 await file.CopyToAsync(stream);
                 using (var workbook = new XLWorkbook(stream))
                 {
                     var worksheet = workbook.Worksheets.FirstOrDefault();
-                    if (worksheet == null) return new ApiResponse<BulkUploadResponseDto> { Success = false, Message = "Excel file is empty or invalid.", StatusCode = (int)HttpStatusCode.BadRequest };
+                    if (worksheet == null)
+                        return new ApiResponse<BulkUploadResponseDto> { Success = false, Message = "Excel file is empty or invalid.", StatusCode = (int)HttpStatusCode.BadRequest };
 
                     var rowCount = worksheet.RowsUsed().Count();
                     response.TotalRecords = rowCount > 1 ? rowCount - 1 : 0;
 
-                    for (int i = 2; i <= rowCount; i++)
+                    for (int i = 3; i <= rowCount; i++) // Assuming data starts from row 3
                     {
                         var row = worksheet.Row(i);
+                        var recordData = row.CellsUsed().Select(c => c.Value.ToString()).ToList();
+
                         try
                         {
-                            var name = row.Cell(1).GetValue<string>();
-                            var phone = row.Cell(2).GetValue<string>();
-                            var cnic = row.Cell(3).GetValue<string>();
+                            // 1. Read mandatory fields based on the provided image
+                            var name = row.Cell(2).GetValue<string>();
+                            var phoneNumber = row.Cell(3).GetValue<string>();
+                            var cnic = row.Cell(4).GetValue<string>();
+                            var dateOfBirth = row.Cell(6).GetValue<DateTime?>();
+                            var genderString = row.Cell(8).GetValue<string>();
+                            var fatherName = row.Cell(12).GetValue<string>();
+                            var fatherCnic = row.Cell(13).GetValue<string>();
+                            var tradeBatchName = row.Cell(17).GetValue<string>();
+                            var admissionDate = row.Cell(18).GetValue<DateTime?>();
 
-                            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(phone)) throw new Exception("Name and Phone Number are required.");
+                            // 2. Perform mandatory field validation
+                            if (string.IsNullOrWhiteSpace(name)) throw new Exception("Name is a mandatory field.");
+                            if (string.IsNullOrWhiteSpace(phoneNumber)) throw new Exception("Phone Number is a mandatory field.");
+                            if (dateOfBirth == null) throw new Exception("Date Of Birth is a mandatory field.");
+                            if (string.IsNullOrWhiteSpace(genderString)) throw new Exception("Gender is a mandatory field.");
+                            if (string.IsNullOrWhiteSpace(fatherName)) throw new Exception("Father's Name is a mandatory field.");
+                            if (string.IsNullOrWhiteSpace(fatherCnic)) throw new Exception("Father's CNIC is a mandatory field.");
+                            if (string.IsNullOrWhiteSpace(tradeBatchName)) throw new Exception("Trade Batch Number is a mandatory field.");
+                            if (admissionDate == null) throw new Exception("Admission Date is a mandatory field.");
 
-                            var sanitizedName = Regex.Replace(name.ToLower(), @"\s+", ".");
-                            var tempEmail = $"{sanitizedName}{i}@mailinator.com";
-                            var tempPassword = phone;
+                            // 3. Convert TradeBatchName to TradeBatchId
+                            if (!tradeBatchLookup.TryGetValue(tradeBatchName.ToLower(), out var tradeBatchId))
+                                throw new Exception($"Trade Batch '{tradeBatchName}' not found in the system.");
 
-                            if (!await _studentUserRepository.IsEmailUniqueAsync(tempEmail) || studentUsersToCreate.Any(u => u.Email == tempEmail)) throw new Exception($"Generated email '{tempEmail}' already exists.");
-                            if (!await _studentUserRepository.IsPhoneNumberUniqueAsync(phone) || studentUsersToCreate.Any(u => u.PhoneNumber == phone)) throw new Exception($"Phone number '{phone}' already exists.");
-                            if (!await _studentProfileRepository.IsCNICUniqueAsync(cnic) || studentProfilesToCreate.Any(p => p.CNIC == cnic)) throw new Exception($"CNIC '{cnic}' already exists.");
+                            // 4. Convert Gender string to enum
+                            if (!genderLookup.TryGetValue(genderString, out var gender))
+                                throw new Exception($"Invalid Gender value: '{genderString}'. Must be 'Male', 'Female', or 'Other'.");
 
+                            // 5. Generate and validate unique user data (check against DB and current batch)
+                            var sanitizedName = Regex.Replace(name.ToLower(), @"\s+", ".").Split('.').FirstOrDefault() ?? "student";
+                            var randomFiveDigitNumber = new Random().Next(10000, 99999);
+                            var tempEmail = $"{sanitizedName}{randomFiveDigitNumber}@mailinator.com";
+                            var tempPassword = $"{sanitizedName}@123";
+
+                            if (await _studentUserRepository.IsEmailUniqueAsync(tempEmail) == false || studentUsersToCreate.Any(u => u.Email == tempEmail))
+                                throw new Exception($"Generated email '{tempEmail}' already exists in the database or in this batch.");
+                            if (await _studentUserRepository.IsPhoneNumberUniqueAsync(phoneNumber) == false || studentUsersToCreate.Any(u => u.PhoneNumber == phoneNumber))
+                                throw new Exception($"Phone number '{phoneNumber}' already exists in the database or in this batch.");
+                            if (!string.IsNullOrWhiteSpace(cnic) && await _studentProfileRepository.IsCNICUniqueAsync(cnic) == false || studentProfilesToCreate.Any(p => p.CNIC == cnic))
+                                throw new Exception($"Student's CNIC '{cnic}' already exists in the database or in this batch.");
+
+                            // 6. Create StudentUser and StudentProfile entities
                             var user = new StudentUser
                             {
                                 Email = tempEmail,
-                                PhoneNumber = phone,
+                                PhoneNumber = phoneNumber,
                                 PasswordHash = PasswordHasher.Hash(tempPassword),
                                 IsActive = false,
                                 IsPhoneVerified = false
@@ -385,33 +431,43 @@ namespace EducationalManagementSystem.Infrastructure.Services
                             {
                                 StudentUser = user,
                                 Name = name,
-                                CNIC = cnic,
-                                NicIssueDate = row.Cell(4).GetValue<DateTime?>(),
-                                DateOfBirth = row.Cell(5).GetValue<DateTime>(),
-                                PlaceOfBirth = row.Cell(6).GetValue<string>(),
-                                Gender = (Gender)row.Cell(7).GetValue<int>(),
-                                Qualification = row.Cell(8).GetValue<string>(),
-                                LastSchoolAttended = row.Cell(9).GetValue<string>(),
-                                FatherName = row.Cell(10).GetValue<string>(),
-                                FatherCNIC = row.Cell(11).GetValue<string>(),
-                                FatherPhoneNumber = row.Cell(12).GetValue<string>(),
-                                FatherProfession = row.Cell(13).GetValue<string>(),
-                                FatherWorkAddress = row.Cell(14).GetValue<string>(),
-                                Address = row.Cell(15).GetValue<string>(),
-                                EnrollmentDate = DateTime.UtcNow,
-                                Status = StudentStatus.Pending
+                                GRNumber = row.Cell(1).GetValue<string>(),
+                                CNIC = row.Cell(4).GetValue<string>(),
+                                NicIssueDate = row.Cell(5).GetValue<DateTime?>(),
+                                DateOfBirth = dateOfBirth,
+                                PlaceOfBirth = row.Cell(7).GetValue<string>(),
+                                Gender = gender,
+                                Qualification = row.Cell(9).GetValue<string>(),
+                                LastSchoolAttended = row.Cell(10).GetValue<string>(),
+                                Address = row.Cell(11).GetValue<string>(),
+                                FatherName = fatherName,
+                                FatherCNIC = fatherCnic,
+                                FatherPhoneNumber = row.Cell(14).GetValue<string>(),
+                                FatherProfession = row.Cell(15).GetValue<string>(),
+                                FatherWorkAddress = row.Cell(16).GetValue<string>(),
+                                EnrollmentDate = admissionDate,
+                                Status = StudentStatus.Pending,
+                                StudentTrades = new List<StudentTrade>
+                        {
+                            new StudentTrade
+                            {
+                                TradeBatchId = tradeBatchId,
+                                EnrollmentDate = admissionDate.Value
+                            }
+                        }
                             };
                             studentProfilesToCreate.Add(profile);
                         }
                         catch (Exception ex)
                         {
                             response.FailedImports++;
-                            response.FailedRecords.Add(new FailedRecordDto { RowNumber = i, ErrorMessage = ex.Message, RecordData = row.CellsUsed().Select(c => c.Value.ToString()).ToList() });
+                            response.FailedRecords.Add(new FailedRecordDto { RowNumber = i, ErrorMessage = ex.Message, RecordData = recordData });
                         }
                     }
                 }
             }
 
+            // Process all collected records in a single transaction
             if (studentUsersToCreate.Any())
             {
                 using (var transaction = await _context.Database.BeginTransactionAsync())
@@ -419,7 +475,6 @@ namespace EducationalManagementSystem.Infrastructure.Services
                     try
                     {
                         await _context.StudentUsers.AddRangeAsync(studentUsersToCreate);
-                        await _context.SaveChangesAsync();
                         await _context.StudentProfiles.AddRangeAsync(studentProfilesToCreate);
                         await _context.SaveChangesAsync();
                         await transaction.CommitAsync();

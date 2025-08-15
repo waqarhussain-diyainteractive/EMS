@@ -13,13 +13,11 @@ namespace EducationalManagementSystem.API.Controllers
     public class FacultyController : ControllerBase
     {
         private readonly IFacultyService _facultyService;
-        private readonly ITradeService _tradeService;
         private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public FacultyController(IFacultyService facultyService, ITradeService tradeService, IWebHostEnvironment webHostEnvironment)
+        public FacultyController(IFacultyService facultyService, IWebHostEnvironment webHostEnvironment)
         {
             _facultyService = facultyService;
-            _tradeService = tradeService;
             _webHostEnvironment = webHostEnvironment;
         }
 
