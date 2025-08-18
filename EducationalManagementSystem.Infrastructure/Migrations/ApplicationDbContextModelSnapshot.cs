@@ -1166,6 +1166,9 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<TimeOnly?>("EndTime")
+                        .HasColumnType("time");
+
                     b.Property<int>("ExaminationBoardTradeId")
                         .HasColumnType("int");
 
@@ -1182,6 +1185,9 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
 
                     b.Property<DateTime?>("StartDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<TimeOnly?>("StartTime")
+                        .HasColumnType("time");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1312,7 +1318,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "XWf+ASZuzkkJCiTfVbaF/njFZa7YTlkN19nIJHrGyQiUndqyMJ/9H5xZBfpnylr7",
+                            PasswordHash = "BSt9f6x2F1n9KbwmajPSMjSJ3AGD4llGzg+NTf1socbkE5YNqQRlk7jgGSJq3uia",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });

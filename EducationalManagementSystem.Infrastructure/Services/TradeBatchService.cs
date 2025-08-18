@@ -1,4 +1,5 @@
-﻿using EducationalManagementSystem.Application.IRepositories;
+﻿using DocumentFormat.OpenXml.Drawing;
+using EducationalManagementSystem.Application.IRepositories;
 using EducationalManagementSystem.Application.Services;
 using EducationalManagementSystem.Domain.Entities;
 using EducationalManagementSystem.Shared.Constants;
@@ -37,6 +38,8 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 Session = request.Session,
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
+                StartTime = TimeOnly.Parse(request.StartTime),
+                EndTime = TimeOnly.Parse(request.EndTime),
                 MaxStudents = request.MaxStudents,
                 Status = request.Status
             };
@@ -88,6 +91,8 @@ namespace EducationalManagementSystem.Infrastructure.Services
             batch.Session = request.Session;
             batch.StartDate = request.StartDate;
             batch.EndDate = request.EndDate;
+            batch.StartTime = TimeOnly.Parse(request.StartTime);
+            batch.EndTime = TimeOnly.Parse(request.EndTime);
             batch.MaxStudents = request.MaxStudents;
             batch.Status = request.Status;
 
@@ -118,6 +123,8 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 Session = batch.Session,
                 StartDate = batch.StartDate,
                 EndDate = batch.EndDate,
+                StartTime = batch.StartTime?.ToString("HH:mm"),
+                EndTime = batch.EndTime?.ToString("HH:mm"),
                 MaxStudents = batch.MaxStudents,
                 CurrentStudents = batch.CurrentStudents,
                 Status = batch.Status,

@@ -15,6 +15,9 @@ namespace EducationalManagementSystem.Shared.DTOs.TradeBatch
         public DateTime StartDate { get; set; }
         [Required]
         public DateTime EndDate { get; set; }
+        public string? StartTime { get; set; }
+        public string? EndTime { get; set; }
+
         [Required]
         [Range(1, 200)]
         public int MaxStudents { get; set; }

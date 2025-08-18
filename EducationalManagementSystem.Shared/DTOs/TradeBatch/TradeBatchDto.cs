@@ -9,6 +9,8 @@ namespace EducationalManagementSystem.Shared.DTOs.TradeBatch
         public Session Session { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
+        public string? StartTime { get; set; }
+        public string? EndTime { get; set; }
         public int? MaxStudents { get; set; }
         public int? CurrentStudents { get; set; }
         public BatchStatus Status { get; set; }

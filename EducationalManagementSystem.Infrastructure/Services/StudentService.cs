@@ -354,6 +354,11 @@ namespace EducationalManagementSystem.Infrastructure.Services
             // Cache gender string to enum for efficient conversion
             var genderLookup = Enum.GetNames(typeof(Gender)).ToDictionary(s => s, s => (Gender)Enum.Parse(typeof(Gender), s, true));
 
+            var existingGrNumbers = (await _studentProfileRepository.GetAllAsync())
+                                .Select(p => p.GRNumber)
+                                .Where(gr => !string.IsNullOrEmpty(gr))
+                                .ToHashSet();
+
             // Read and parse all data from the Excel file first
             using (var stream = new MemoryStream())
             {
@@ -365,7 +370,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
                         return new ApiResponse<BulkUploadResponseDto> { Success = false, Message = "Excel file is empty or invalid.", StatusCode = (int)HttpStatusCode.BadRequest };
 
                     var rowCount = worksheet.RowsUsed().Count();
-                    response.TotalRecords = rowCount > 1 ? rowCount - 1 : 0;
+                    response.TotalRecords = rowCount > 1 ? rowCount - 2 : 0;
 
                     for (int i = 3; i <= rowCount; i++) // Assuming data starts from row 3
                     {
@@ -374,26 +379,46 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
                         try
                         {
-                            // 1. Read mandatory fields based on the provided image
+                            var grNumber = row.Cell(1).GetValue<string>();
                             var name = row.Cell(2).GetValue<string>();
                             var phoneNumber = row.Cell(3).GetValue<string>();
                             var cnic = row.Cell(4).GetValue<string>();
+                            var nicIssueDate = row.Cell(5).GetValue<DateTime?>();
                             var dateOfBirth = row.Cell(6).GetValue<DateTime?>();
+                            var placeOfBirth = row.Cell(7).GetValue<string>();
                             var genderString = row.Cell(8).GetValue<string>();
+                            var qualification = row.Cell(9).GetValue<string>();
+                            var lastSchool = row.Cell(10).GetValue<string>();
+                            var address = row.Cell(11).GetValue<string>();
                             var fatherName = row.Cell(12).GetValue<string>();
                             var fatherCnic = row.Cell(13).GetValue<string>();
+                            var fatherPhone = row.Cell(14).GetValue<string>();
+                            var fatherProfession = row.Cell(15).GetValue<string>();
+                            var fatherWorkAddress = row.Cell(16).GetValue<string>();
                             var tradeBatchName = row.Cell(17).GetValue<string>();
                             var admissionDate = row.Cell(18).GetValue<DateTime?>();
+                            var status = row.Cell(19).GetValue<StudentStatus>();
 
                             // 2. Perform mandatory field validation
+                            if (string.IsNullOrWhiteSpace(grNumber)) grNumber = null;
+                            if (existingGrNumbers.Contains(grNumber) || studentProfilesToCreate.Any(p => p.GRNumber == grNumber)) throw new Exception($"GR Number '{grNumber}' already exists in the system or in this batch.");
                             if (string.IsNullOrWhiteSpace(name)) throw new Exception("Name is a mandatory field.");
                             if (string.IsNullOrWhiteSpace(phoneNumber)) throw new Exception("Phone Number is a mandatory field.");
+                            if (string.IsNullOrWhiteSpace(cnic)) cnic = null;
+                            if (nicIssueDate == null) nicIssueDate = null;
                             if (dateOfBirth == null) throw new Exception("Date Of Birth is a mandatory field.");
+                            if (string.IsNullOrWhiteSpace(placeOfBirth)) placeOfBirth = null;
                             if (string.IsNullOrWhiteSpace(genderString)) throw new Exception("Gender is a mandatory field.");
+                            if (string.IsNullOrWhiteSpace(qualification)) qualification = null;
+                            if (string.IsNullOrWhiteSpace(lastSchool)) lastSchool = null;
+                            if (string.IsNullOrWhiteSpace(address)) address = null;
                             if (string.IsNullOrWhiteSpace(fatherName)) throw new Exception("Father's Name is a mandatory field.");
                             if (string.IsNullOrWhiteSpace(fatherCnic)) throw new Exception("Father's CNIC is a mandatory field.");
+                            if (string.IsNullOrWhiteSpace(fatherPhone)) fatherPhone = null;
+                            if (string.IsNullOrWhiteSpace(fatherProfession)) fatherProfession = null;
+                            if (string.IsNullOrWhiteSpace(fatherWorkAddress)) fatherWorkAddress = null;
                             if (string.IsNullOrWhiteSpace(tradeBatchName)) throw new Exception("Trade Batch Number is a mandatory field.");
-                            if (admissionDate == null) throw new Exception("Admission Date is a mandatory field.");
+                            if (admissionDate == null) admissionDate = DateTime.UtcNow;
 
                             // 3. Convert TradeBatchName to TradeBatchId
                             if (!tradeBatchLookup.TryGetValue(tradeBatchName.ToLower(), out var tradeBatchId))
@@ -431,30 +456,30 @@ namespace EducationalManagementSystem.Infrastructure.Services
                             {
                                 StudentUser = user,
                                 Name = name,
-                                GRNumber = row.Cell(1).GetValue<string>(),
-                                CNIC = row.Cell(4).GetValue<string>(),
-                                NicIssueDate = row.Cell(5).GetValue<DateTime?>(),
+                                GRNumber = grNumber,
+                                CNIC = cnic,
+                                NicIssueDate = nicIssueDate,
                                 DateOfBirth = dateOfBirth,
-                                PlaceOfBirth = row.Cell(7).GetValue<string>(),
+                                PlaceOfBirth = placeOfBirth,
                                 Gender = gender,
-                                Qualification = row.Cell(9).GetValue<string>(),
-                                LastSchoolAttended = row.Cell(10).GetValue<string>(),
-                                Address = row.Cell(11).GetValue<string>(),
+                                Qualification = qualification,
+                                LastSchoolAttended = lastSchool,
+                                Address = address,
                                 FatherName = fatherName,
                                 FatherCNIC = fatherCnic,
-                                FatherPhoneNumber = row.Cell(14).GetValue<string>(),
-                                FatherProfession = row.Cell(15).GetValue<string>(),
-                                FatherWorkAddress = row.Cell(16).GetValue<string>(),
+                                FatherPhoneNumber = fatherPhone,
+                                FatherProfession = fatherProfession,
+                                FatherWorkAddress = fatherWorkAddress,
                                 EnrollmentDate = admissionDate,
-                                Status = StudentStatus.Pending,
+                                Status = status,
                                 StudentTrades = new List<StudentTrade>
-                        {
-                            new StudentTrade
-                            {
-                                TradeBatchId = tradeBatchId,
-                                EnrollmentDate = admissionDate.Value
-                            }
-                        }
+                                {
+                                    new StudentTrade
+                                    {
+                                        TradeBatchId = tradeBatchId,
+                                        EnrollmentDate = admissionDate.Value
+                                    }
+                                }
                             };
                             studentProfilesToCreate.Add(profile);
                         }
@@ -474,7 +499,6 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 {
                     try
                     {
-                        await _context.StudentUsers.AddRangeAsync(studentUsersToCreate);
                         await _context.StudentProfiles.AddRangeAsync(studentProfilesToCreate);
                         await _context.SaveChangesAsync();
                         await transaction.CommitAsync();
@@ -603,19 +627,6 @@ namespace EducationalManagementSystem.Infrastructure.Services
         }
 
         #region Helper Methods
-        private async Task<string> SaveProfilePictureAsync(IFormFile file)
-        {
-            string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "profiles");
-            if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
-            string uniqueFileName = $"{Guid.NewGuid()}_{file.FileName}";
-            string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-            using (var fileStream = new FileStream(filePath, FileMode.Create))
-            {
-                await file.CopyToAsync(fileStream);
-            }
-            return $"/images/profiles/{uniqueFileName}";
-        }
-
         private async Task<string> SaveFileAsync(IFormFile file, string subfolder)
         {
             string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "uploads", subfolder);
