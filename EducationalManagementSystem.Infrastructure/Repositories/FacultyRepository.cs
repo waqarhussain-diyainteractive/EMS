@@ -36,7 +36,13 @@ namespace EducationalManagementSystem.Infrastructure.Repositories
         {
             IQueryable<Faculty> query = _context.Faculties
                  .Include(f => f.User)
-                 .ThenInclude(u => u.Role);
+                    .ThenInclude(u => u.Role)
+                 .Include(f => f.FacultyTrades)
+                    .ThenInclude(ft => ft.Trade)
+                 .Include(f => f.FacultyAssignments)
+                    .ThenInclude(fa => fa.TradeBatch)
+                        .ThenInclude(tb => tb.ExaminationBoardTrade)
+                            .ThenInclude(ebt => ebt.Trade);
 
             if (filter.IncludeDeleted)
                 query = query.IgnoreQueryFilters();

@@ -88,5 +88,61 @@ namespace EducationalManagementSystem.API.Controllers
 
             return File(fileBytes, mimeType, "Faculty_Bulk_Upload_Template.xlsx");
         }
+
+        [HttpGet("my-batches")]
+        [Authorize(Roles = nameof(UserRole.Faculty))]
+        public async Task<IActionResult> GetMyBatches()
+        {
+            var result = await _facultyService.GetMyBatchesAsync();
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpPost("{facultyId}/trades")]
+        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        public async Task<IActionResult> AssignTrade(int facultyId, [FromBody] AssignTradeDto request)
+        {
+            var result = await _facultyService.AssignTradeAsync(facultyId, request);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpGet("{facultyId}/assignments")]
+        [Authorize(Roles = "SuperAdmin,Admin")]
+        public async Task<IActionResult> GetAssignments(int facultyId)
+        {
+            var result = await _facultyService.GetAssignmentsAsync(facultyId);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpPost("{facultyId}/assignments")]
+        [Authorize(Roles = "SuperAdmin,Admin")]
+        public async Task<IActionResult> CreateAssignment(int facultyId, [FromBody] CreateAssignmentDto request)
+        {
+            var result = await _facultyService.CreateAssignmentAsync(facultyId, request);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpDelete("assignments/{assignmentId}")]
+        [Authorize(Roles = "SuperAdmin,Admin")]
+        public async Task<IActionResult> DeleteAssignment(int assignmentId, [FromQuery] string assignmentType)
+        {
+            var result = await _facultyService.DeleteAssignmentAsync(assignmentId, assignmentType);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpPut("assignments/{assignmentId}/deactivate")]
+        [Authorize(Roles = "SuperAdmin,Admin")]
+        public async Task<IActionResult> DeactivateAssignment(int assignmentId, [FromQuery] string assignmentType)
+        {
+            var result = await _facultyService.DeactivateAssignmentAsync(assignmentId, assignmentType);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpPut("assignments/{assignmentId}/reactivate")]
+        [Authorize(Roles = "SuperAdmin,Admin")]
+        public async Task<IActionResult> ReactivateAssignment(int assignmentId, [FromQuery] string assignmentType)
+        {
+            var result = await _facultyService.ReactivateAssignmentAsync(assignmentId, assignmentType);
+            return StatusCode(result.StatusCode, result);
+        }
     }
 }

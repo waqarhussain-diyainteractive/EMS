@@ -13,5 +13,13 @@ namespace EducationalManagementSystem.Application.Services
         Task<ApiResponse<FacultyDto>> UpdateFacultyAsync(int id, UpdateFacultyDto request);
         Task<ApiResponse> DeleteFacultyAsync(int id);
         Task<ApiResponse<BulkUploadResponseDto>> BulkUploadFacultyAsync(IFormFile file);
+        Task<ApiResponse<List<FacultyBatchDto>>> GetMyBatchesAsync();
+        Task<ApiResponse> AssignTradeAsync(int facultyId, AssignTradeDto request);
+
+        Task<ApiResponse<List<FacultyAssignmentDto>>> GetAssignmentsAsync(int facultyId);
+        Task<ApiResponse> CreateAssignmentAsync(int facultyId, CreateAssignmentDto request);
+        Task<ApiResponse> DeleteAssignmentAsync(int assignmentId, string assignmentType);
+        Task<ApiResponse> DeactivateAssignmentAsync(int assignmentId, string assignmentType);
+        Task<ApiResponse> ReactivateAssignmentAsync(int assignmentId, string assignmentType);
     }
 }

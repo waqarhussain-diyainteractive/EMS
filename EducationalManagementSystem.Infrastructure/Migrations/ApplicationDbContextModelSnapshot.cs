@@ -22,6 +22,64 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.AttendanceRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeletedBy")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MarkedByFacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudentProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TradeBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MarkedByFacultyId");
+
+                    b.HasIndex("StudentProfileId");
+
+                    b.HasIndex("TradeBatchId");
+
+                    b.ToTable("AttendanceRecords");
+                });
+
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.AuditLog", b =>
                 {
                     b.Property<int>("Id")
@@ -514,6 +572,53 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Faculties");
+                });
+
+            modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.FacultyAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeletedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("TradeBatchId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FacultyId");
+
+                    b.HasIndex("TradeBatchId");
+
+                    b.ToTable("FacultyAssignments");
                 });
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.FacultyTrade", b =>
@@ -1318,10 +1423,37 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "BSt9f6x2F1n9KbwmajPSMjSJ3AGD4llGzg+NTf1socbkE5YNqQRlk7jgGSJq3uia",
+                            PasswordHash = "tK/i1YEA/e3OZK5ncGUVtZ8T0xU7fcTTQlWLr8u7Tg0TRYJz8ZQFBgKk0nMVrkmA",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });
+                });
+
+            modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.AttendanceRecord", b =>
+                {
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.Faculty", "MarkedByFaculty")
+                        .WithMany()
+                        .HasForeignKey("MarkedByFacultyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.StudentProfile", "StudentProfile")
+                        .WithMany()
+                        .HasForeignKey("StudentProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.TradeBatch", "TradeBatch")
+                        .WithMany()
+                        .HasForeignKey("TradeBatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MarkedByFaculty");
+
+                    b.Navigation("StudentProfile");
+
+                    b.Navigation("TradeBatch");
                 });
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.AuditLog", b =>
@@ -1404,6 +1536,25 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.FacultyAssignment", b =>
+                {
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.Faculty", "Faculty")
+                        .WithMany("FacultyAssignments")
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.TradeBatch", "TradeBatch")
+                        .WithMany()
+                        .HasForeignKey("TradeBatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Faculty");
+
+                    b.Navigation("TradeBatch");
                 });
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.FacultyTrade", b =>
@@ -1531,6 +1682,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.Faculty", b =>
                 {
                     b.Navigation("ConsumableUsages");
+
+                    b.Navigation("FacultyAssignments");
 
                     b.Navigation("FacultyTrades");
                 });

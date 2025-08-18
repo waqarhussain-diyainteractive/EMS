@@ -21,5 +21,6 @@ namespace EducationalManagementSystem.Domain.Entities
         public virtual User User { get; set; } = null!;
         public virtual ICollection<FacultyTrade> FacultyTrades { get; set; } = new List<FacultyTrade>();
         public virtual ICollection<ConsumableUsage> ConsumableUsages { get; set; } = new List<ConsumableUsage>();
+        public virtual ICollection<FacultyAssignment> FacultyAssignments { get; set; } = new List<FacultyAssignment>();
     }
 }

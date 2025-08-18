@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 
 namespace EducationalManagementSystem.Infrastructure.Services
@@ -24,17 +25,20 @@ namespace EducationalManagementSystem.Infrastructure.Services
         private readonly IFacultyRepository _facultyRepository;
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly ApplicationDbContext _context;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public FacultyService(
             IUserRepository userRepository,
             IFacultyRepository facultyRepository,
             IWebHostEnvironment webHostEnvironment,
-            ApplicationDbContext context)
+            ApplicationDbContext context,
+            IHttpContextAccessor httpContextAccessor)
         {
             _userRepository = userRepository;
             _facultyRepository = facultyRepository;
             _webHostEnvironment = webHostEnvironment;
             _context = context;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<ApiResponse<FacultyDto>> CreateFacultyAsync(CreateFacultyDto request)
@@ -206,6 +210,210 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return new ApiResponse { Success = true, Message = SuccessMessages.DELETED_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
         }
 
+        public async Task<ApiResponse<List<FacultyBatchDto>>> GetMyBatchesAsync()
+        {
+            var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdClaim, out var userId))
+            {
+                return new ApiResponse<List<FacultyBatchDto>> { Success = false, Message = "Invalid user token.", StatusCode = (int)HttpStatusCode.Unauthorized };
+            }
+
+            // Get the faculty profile, making sure to include their assigned TradeBatches
+            var faculty = await _context.Faculties
+                .Include(f => f.FacultyTrades)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(f => f.UserId == userId);
+
+            if (faculty == null)
+            {
+                return new ApiResponse<List<FacultyBatchDto>> { Success = false, Message = "Faculty profile not found.", StatusCode = (int)HttpStatusCode.NotFound };
+            }
+
+            var assignedTradeIds = faculty.FacultyTrades.Select(ft => ft.TradeId).ToList();
+
+            var batches = await _context.TradeBatches
+                .Include(tb => tb.ExaminationBoardTrade.Trade)
+                .Where(tb => assignedTradeIds.Contains(tb.ExaminationBoardTrade.TradeId))
+                .Select(tb => new FacultyBatchDto
+                {
+                    Id = tb.Id,
+                    BatchNumber = tb.BatchNumber,
+                    TradeName = tb.ExaminationBoardTrade.Trade.Name
+                })
+                .ToListAsync();
+
+            return new ApiResponse<List<FacultyBatchDto>> { Success = true, Data = batches, StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        public async Task<ApiResponse> AssignTradeAsync(int facultyId, AssignTradeDto request)
+        {
+            // 1. Verify the faculty exists
+            var faculty = await _facultyRepository.GetByIdAsync(facultyId);
+            if (faculty == null)
+            {
+                return new ApiResponse { Success = false, Message = "Faculty not found.", StatusCode = (int)HttpStatusCode.NotFound };
+            }
+
+            // 2. Verify the trade exists
+            var tradeExists = await _context.Trades.AnyAsync(t => t.Id == request.TradeId);
+            if (!tradeExists)
+            {
+                return new ApiResponse { Success = false, Message = "Trade not found.", StatusCode = (int)HttpStatusCode.NotFound };
+            }
+
+            // 3. Check if the assignment already exists to prevent duplicates
+            var assignmentExists = await _context.FacultyTrades
+                .AnyAsync(ft => ft.FacultyId == facultyId && ft.TradeId == request.TradeId);
+
+            if (assignmentExists)
+            {
+                return new ApiResponse { Success = false, Message = "This trade is already assigned to the faculty member.", StatusCode = (int)HttpStatusCode.BadRequest };
+            }
+
+            // 4. Create and save the new assignment
+            var facultyTrade = new FacultyTrade
+            {
+                FacultyId = facultyId,
+                TradeId = request.TradeId,
+                AssignedDate = DateTime.UtcNow,
+                IsActive = true
+            };
+
+            _context.FacultyTrades.Add(facultyTrade);
+            await _context.SaveChangesAsync();
+
+            return new ApiResponse { Success = true, Message = "Trade assigned successfully.", StatusCode = (int)HttpStatusCode.OK };
+        }
+
+        public async Task<ApiResponse<List<FacultyAssignmentDto>>> GetAssignmentsAsync(int facultyId)
+        {
+            // Get General assignments from FacultyTrade
+            var generalAssignments = await _context.FacultyTrades
+                .Include(ft => ft.Trade)
+                .Where(ft => ft.FacultyId == facultyId)
+                .Select(ft => new FacultyAssignmentDto
+                {
+                    AssignmentId = ft.Id,
+                    AssignmentType = "General",
+                    TradeName = ft.Trade.Name,
+                    BatchNumber = null,
+                    IsActive = ft.IsActive
+                })
+                .ToListAsync();
+
+            // Get Specific assignments from FacultyAssignment
+            var specificAssignments = await _context.FacultyAssignments
+                .Include(fa => fa.TradeBatch.ExaminationBoardTrade.Trade)
+                .Where(fa => fa.FacultyId == facultyId)
+                .Select(fa => new FacultyAssignmentDto
+                {
+                    AssignmentId = fa.Id,
+                    AssignmentType = "Specific",
+                    TradeName = fa.TradeBatch.ExaminationBoardTrade.Trade.Name,
+                    BatchNumber = fa.TradeBatch.BatchNumber,
+                    IsActive = fa.IsActive
+                })
+                .ToListAsync();
+
+            // Combine both lists for the UI
+            var allAssignments = generalAssignments.Concat(specificAssignments).OrderBy(a => a.TradeName).ToList();
+
+            return new ApiResponse<List<FacultyAssignmentDto>> { Success = true, Data = allAssignments };
+        }
+
+        public async Task<ApiResponse> CreateAssignmentAsync(int facultyId, CreateAssignmentDto request)
+        {
+            // --- THIS IS THE FIX ---
+
+            if (request.TradeBatchId.HasValue) // Logic for Specific (Batch) Assignment
+            {
+                var existingSpecific = await _context.FacultyAssignments
+                    .IgnoreQueryFilters() // Find ALL records, including soft-deleted ones
+                    .FirstOrDefaultAsync(fa => fa.FacultyId == facultyId && fa.TradeBatchId == request.TradeBatchId.Value);
+
+                if (existingSpecific != null)
+                {
+                    if (existingSpecific.IsDeleted) // It was permanently deleted before
+                    {
+                        return new ApiResponse { Success = false, Message = "This assignment was previously deleted and cannot be re-assigned. Contact an admin.", StatusCode = 400 };
+                    }
+                    if (!existingSpecific.IsActive) // It was made inactive, so reactivate it
+                    {
+                        existingSpecific.IsActive = true;
+                        await _context.SaveChangesAsync();
+                        return new ApiResponse { Success = true, Message = "Previously inactive assignment has been reactivated." };
+                    }
+                    return new ApiResponse { Success = false, Message = "This specific batch is already actively assigned.", StatusCode = 400 };
+                }
+
+                // If no record was found at all, create a new one
+                _context.FacultyAssignments.Add(new FacultyAssignment { FacultyId = facultyId, TradeBatchId = request.TradeBatchId.Value, IsActive = true });
+            }
+            else // Logic for General (Trade) Assignment
+            {
+                var existingGeneral = await _context.FacultyTrades
+                    .IgnoreQueryFilters() // Find ALL records, including soft-deleted ones
+                    .FirstOrDefaultAsync(ft => ft.FacultyId == facultyId && ft.TradeId == request.TradeId);
+
+                if (existingGeneral != null)
+                {
+                    if (existingGeneral.IsDeleted) // It was permanently deleted before
+                    {
+                        return new ApiResponse { Success = false, Message = "This trade assignment was previously deleted and cannot be re-assigned. Contact an admin.", StatusCode = 400 };
+                    }
+                    if (!existingGeneral.IsActive) // It was made inactive, so reactivate it
+                    {
+                        existingGeneral.IsActive = true;
+                        existingGeneral.AssignedDate = DateTime.UtcNow;
+                        await _context.SaveChangesAsync();
+                        return new ApiResponse { Success = true, Message = "Previously inactive assignment has been reactivated." };
+                    }
+                    return new ApiResponse { Success = false, Message = "This trade is already actively assigned.", StatusCode = 400 };
+                }
+
+                // If no record was found at all, create a new one
+                _context.FacultyTrades.Add(new FacultyTrade { FacultyId = facultyId, TradeId = request.TradeId, AssignedDate = DateTime.UtcNow, IsActive = true });
+            }
+
+            await _context.SaveChangesAsync();
+            return new ApiResponse { Success = true, Message = "Assignment created successfully." };
+        }
+
+        public async Task<ApiResponse> DeleteAssignmentAsync(int assignmentId, string assignmentType)
+        {
+            if (assignmentType.Equals("Specific", StringComparison.OrdinalIgnoreCase))
+            {
+                var assignment = await _context.FacultyAssignments.FindAsync(assignmentId);
+                if (assignment == null) return new ApiResponse { Success = false, Message = "Assignment not found.", StatusCode = 404 };
+                _context.FacultyAssignments.Remove(assignment);
+            }
+            else if (assignmentType.Equals("General", StringComparison.OrdinalIgnoreCase))
+            {
+                var assignment = await _context.FacultyTrades.FindAsync(assignmentId);
+                if (assignment == null) return new ApiResponse { Success = false, Message = "Assignment not found.", StatusCode = 404 };
+                _context.FacultyTrades.Remove(assignment);
+            }
+            else
+            {
+                return new ApiResponse { Success = false, Message = "Invalid assignment type.", StatusCode = 400 };
+            }
+
+            await _context.SaveChangesAsync();
+            return new ApiResponse { Success = true, Message = "Assignment removed." };
+        }
+
+        public async Task<ApiResponse> DeactivateAssignmentAsync(int assignmentId, string assignmentType)
+        {
+            await SetAssignmentStatusAsync(assignmentId, assignmentType, false);
+            return new ApiResponse { Success = true, Message = "Assignment has been made inactive." };
+        }
+
+        public async Task<ApiResponse> ReactivateAssignmentAsync(int assignmentId, string assignmentType)
+        {
+            await SetAssignmentStatusAsync(assignmentId, assignmentType, true);
+            return new ApiResponse { Success = true, Message = "Assignment has been reactivated." };
+        }
+
         public async Task<ApiResponse<BulkUploadResponseDto>> BulkUploadFacultyAsync(IFormFile file)
         {
             if (file == null || file.Length == 0)
@@ -364,6 +572,24 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
         private FacultyDto MapFacultyToDto(Faculty faculty)
         {
+            var generalAssignments = faculty.FacultyTrades
+                .Where(ft => ft.IsActive)
+                .Select(ft => new FacultyAssignmentDto
+                {
+                    AssignmentType = "General",
+                    TradeName = ft.Trade.Name
+                });
+
+                // Get specific assignments
+             var specificAssignments = faculty.FacultyAssignments
+                .Where(fa => fa.IsActive)
+                .Select(fa => new FacultyAssignmentDto
+                {
+                    AssignmentType = "Specific",
+                    TradeName = fa.TradeBatch.ExaminationBoardTrade.Trade.Name,
+                    BatchNumber = fa.TradeBatch.BatchNumber
+                });
+
             return new FacultyDto
             {
                 Id = faculty.Id,
@@ -378,7 +604,8 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 JoiningDate = faculty.JoiningDate,
                 Salary = faculty.Salary,
                 Status = faculty.Status,
-                User = MapUserToDto(faculty.User)
+                User = MapUserToDto(faculty.User),
+                Assignments = generalAssignments.Concat(specificAssignments).ToList()
             };
         }
 
@@ -411,6 +638,22 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
             return $"{prefix}{(maxId + 1):D3}";
         }
+
+        private async Task SetAssignmentStatusAsync(int assignmentId, string assignmentType, bool isActive)
+        {
+            if (assignmentType.Equals("Specific", StringComparison.OrdinalIgnoreCase))
+            {
+                var assignment = await _context.FacultyAssignments.FindAsync(assignmentId);
+                if (assignment != null) assignment.IsActive = isActive;
+            }
+            else if (assignmentType.Equals("General", StringComparison.OrdinalIgnoreCase))
+            {
+                var assignment = await _context.FacultyTrades.FindAsync(assignmentId);
+                if (assignment != null) assignment.IsActive = isActive;
+            }
+            await _context.SaveChangesAsync();
+        }
+
 
         #endregion
     }

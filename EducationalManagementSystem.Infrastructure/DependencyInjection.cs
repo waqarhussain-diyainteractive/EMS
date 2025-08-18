@@ -25,7 +25,8 @@ namespace EducationalManagementSystem.Infrastructure
             services.AddScoped<IStudentTradeRepository, StudentTradeRepository>();
             services.AddScoped<IConsumableRepository, ConsumableRepository>();
             services.AddScoped<IConsumableUsageRepository, ConsumableUsageRepository>();
-            
+            services.AddScoped<IAttendanceRecordRepository, AttendanceRecordRepository>();
+
             // Register Services
             services.AddScoped<IAuthService, AuthService>();
             services.AddTransient<IEmailService, EmailService>();
@@ -43,6 +44,7 @@ namespace EducationalManagementSystem.Infrastructure
             services.AddScoped<IConsumableUsageService, ConsumableUsageService>();
             services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IAttendanceService, AttendanceService>();
 
             return services;
         }

@@ -34,6 +34,8 @@ namespace EducationalManagementSystem.Infrastructure.Data
         public DbSet<Configuration> Configurations { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<StudentDocument> StudentDocuments { get; set; }
+        public DbSet<AttendanceRecord> AttendanceRecords { get; set; }
+        public DbSet<FacultyAssignment> FacultyAssignments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

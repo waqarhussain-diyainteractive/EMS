@@ -19,5 +19,7 @@ namespace EducationalManagementSystem.Shared.DTOs.Faculty
         public FacultyStatus Status { get; set; }
 
         public UserDto User { get; set; } = null!;
+        public List<string> AssignedTrades { get; set; } = new List<string>();
+        public List<FacultyAssignmentDto> Assignments { get; set; } = new List<FacultyAssignmentDto>();
     }
 }
