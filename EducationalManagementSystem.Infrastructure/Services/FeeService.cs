@@ -91,7 +91,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<List<FeeTransactionDto>>> GetAllTransactionsAsync(PaginationFilter filter)
+        public async Task<ApiResponse<List<FeeTransactionDto>>> GetAllTransactionsAsync(FeeTransactionFilter filter)
         {
             var result = await _feeTransactionRepository.GetPaginatedTransactionsAsync(filter);
             var dtos = result.Data.Select(t => MapTransactionToDto(t, t.StudentProfile.Name)).ToList();
@@ -100,7 +100,9 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 TotalRecords = result.TotalRecords,
                 PageNumber = filter.PageNumber,
                 PageSize = filter.PageSize,
-                TotalPages = (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize)
+                TotalPages = (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize),
+                HasPreviousPage = filter.PageNumber > 1,
+                HasNextPage = filter.PageNumber < (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize)
             };
             return new ApiResponse<List<FeeTransactionDto>> { Success = true, Data = dtos, Pagination = paginationInfo, StatusCode = (int)HttpStatusCode.OK };
         }

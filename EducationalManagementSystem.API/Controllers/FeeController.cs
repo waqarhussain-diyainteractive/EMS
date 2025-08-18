@@ -27,7 +27,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllTransactions([FromQuery] PaginationFilter filter)
+        public async Task<IActionResult> GetAllTransactions([FromQuery] FeeTransactionFilter filter)
         {
             var result = await _feeService.GetAllTransactionsAsync(filter);
             return StatusCode(result.StatusCode, result);

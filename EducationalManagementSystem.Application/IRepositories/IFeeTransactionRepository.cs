@@ -5,6 +5,6 @@ namespace EducationalManagementSystem.Application.IRepositories
 {
     public interface IFeeTransactionRepository : IGenericRepository<FeeTransaction>
     {
-        Task<PaginatedResult<FeeTransaction>> GetPaginatedTransactionsAsync(PaginationFilter filter);
+        Task<PaginatedResult<FeeTransaction>> GetPaginatedTransactionsAsync(FeeTransactionFilter filter);
     }
 }

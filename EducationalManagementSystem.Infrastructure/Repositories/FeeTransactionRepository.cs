@@ -1,5 +1,6 @@
 ﻿using EducationalManagementSystem.Application.IRepositories;
 using EducationalManagementSystem.Domain.Entities;
+using EducationalManagementSystem.Domain.Enums;
 using EducationalManagementSystem.Infrastructure.Data;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.EntityFrameworkCore;
@@ -11,20 +12,53 @@ namespace EducationalManagementSystem.Infrastructure.Repositories
     {
         public FeeTransactionRepository(ApplicationDbContext context) : base(context) { }
 
-        public async Task<PaginatedResult<FeeTransaction>> GetPaginatedTransactionsAsync(PaginationFilter filter)
+        public async Task<PaginatedResult<FeeTransaction>> GetPaginatedTransactionsAsync(FeeTransactionFilter filter)
         {
             IQueryable<FeeTransaction> query = _context.FeeTransactions
-                .Include(ft => ft.StudentProfile)
-                .ThenInclude(sp => sp.StudentUser);
+                .Include(t => t.StudentProfile)
+                .ThenInclude(p => p.StudentTrades)
+                .ThenInclude(st => st.TradeBatch);
 
-            if (!string.IsNullOrEmpty(filter.SearchTerm))
+            // Search Term
+            if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
             {
-                var searchTerm = filter.SearchTerm.ToLower();
-                query = query.Where(ft =>
-                    (ft.StudentProfile.Name.ToLower().Contains(searchTerm)) ||
-                    (ft.StudentProfile.GRNumber != null && ft.StudentProfile.GRNumber.ToLower().Contains(searchTerm)) ||
-                    (ft.TransactionReference != null && ft.TransactionReference.ToLower().Contains(searchTerm))
+                var term = filter.SearchTerm.ToLower();
+                int searchId = 0;
+                bool isNumeric = int.TryParse(filter.SearchTerm, out searchId);
+
+                query = query.Where(t =>
+                    t.StudentProfile.Name.ToLower().Contains(term) ||
+                    (t.StudentProfile.GRNumber != null && t.StudentProfile.GRNumber.ToLower().Contains(term)) ||
+                    (t.TransactionReference != null && t.TransactionReference.ToLower().Contains(term)) ||
+                    (isNumeric && t.StudentProfile.Id == searchId)
                 );
+            }
+
+            // Trade Filter
+            if (filter.TradeId.HasValue)
+            {
+                query = query.Where(t => t.StudentProfile.StudentTrades.Any(st => st.TradeBatch.ExaminationBoardTrade.TradeId == filter.TradeId.Value));
+            }
+
+            // Batch Filter
+            if (filter.BatchId.HasValue)
+            {
+                query = query.Where(t => t.StudentProfile.StudentTrades.Any(st => st.TradeBatchId == filter.BatchId.Value));
+            }
+
+            // Student Status Filter
+            if (!string.IsNullOrWhiteSpace(filter.StudentStatus))
+            {
+                if (Enum.TryParse<StudentStatus>(filter.StudentStatus, true, out var statusEnum))
+                {
+                    query = query.Where(t => t.StudentProfile.Status == statusEnum);
+                }
+            }
+
+            // Payment Status Filter (if you add this to the UI)
+            if (filter.Status.HasValue)
+            {
+                query = query.Where(t => t.Status == filter.Status.Value);
             }
 
             if (string.IsNullOrWhiteSpace(filter.SortBy))
