@@ -6,6 +6,6 @@ namespace EducationalManagementSystem.Application.Services
     public interface IConsumableUsageService
     {
         Task<ApiResponse<ConsumableUsageDto>> RecordUsageAsync(RecordConsumableUsageDto request);
-        Task<ApiResponse<List<ConsumableUsageDto>>> GetUsageReportAsync(PaginationFilter filter);
+        Task<ApiResponse<List<ConsumableUsageDto>>> GetUsageReportAsync(ConsumableUsageFilter filter);
     }
 }

@@ -33,6 +33,21 @@ namespace EducationalManagementSystem.Infrastructure.Repositories
                                          (b.Description != null && b.Description.Contains(filter.SearchTerm)));
             }
 
+            if (filter.IncludeDeleted)
+                query = query.IgnoreQueryFilters();
+
+            if (!string.IsNullOrWhiteSpace(filter.Status))
+            {
+                if (filter.Status.Equals("Active", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(b => b.IsActive == true);
+                }
+                else if (filter.Status.Equals("Inactive", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(b => b.IsActive == false);
+                }
+            }
+
             // Sorting
             if (!string.IsNullOrWhiteSpace(filter.SortBy))
             {
@@ -41,7 +56,7 @@ namespace EducationalManagementSystem.Infrastructure.Repositories
             }
             else
             {
-                query = query.OrderBy(b => b.Name); // Default sort
+                query = query.OrderBy(b => b.CreatedAt);
             }
 
             // Get total count before pagination

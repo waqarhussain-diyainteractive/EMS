@@ -29,7 +29,7 @@ namespace EducationalManagementSystem.API.Controllers
 
         [HttpGet("report")]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
-        public async Task<IActionResult> GetUsageReport([FromQuery] PaginationFilter filter)
+        public async Task<IActionResult> GetUsageReport([FromQuery] ConsumableUsageFilter filter)
         {
             var result = await _usageService.GetUsageReportAsync(filter);
             return StatusCode(result.StatusCode, result);

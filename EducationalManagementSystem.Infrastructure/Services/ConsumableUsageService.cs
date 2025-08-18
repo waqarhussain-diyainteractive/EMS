@@ -19,7 +19,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
         private readonly IFacultyRepository _facultyRepository;
         private readonly ITradeBatchRepository _tradeBatchRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
-        private readonly ApplicationDbContext _context; // For transaction
+        private readonly ApplicationDbContext _context;
 
         public ConsumableUsageService(
             IConsumableUsageRepository usageRepository,
@@ -122,11 +122,20 @@ namespace EducationalManagementSystem.Infrastructure.Services
             return new ApiResponse<ConsumableUsageDto> { Success = true, Data = MapUsageToDto(detailedUsage!), Message = "Usage recorded successfully.", StatusCode = (int)HttpStatusCode.Created };
         }
 
-        public async Task<ApiResponse<List<ConsumableUsageDto>>> GetUsageReportAsync(PaginationFilter filter)
+        public async Task<ApiResponse<List<ConsumableUsageDto>>> GetUsageReportAsync(ConsumableUsageFilter filter)
         {
-            var usages = await _usageRepository.GetAllWithDetailsAsync();
-            var dtos = usages.Select(MapUsageToDto).ToList();
-            return new ApiResponse<List<ConsumableUsageDto>> { Success = true, Data = dtos, StatusCode = (int)HttpStatusCode.OK };
+            var result = await _usageRepository.GetPaginatedUsageReportAsync(filter);
+            var dtos = result.Data.Select(MapUsageToDto).ToList();
+            var paginationInfo = new PaginationInfo
+            {
+                TotalRecords = result.TotalRecords,
+                PageNumber = filter.PageNumber,
+                PageSize = filter.PageSize,
+                TotalPages = (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize),
+                HasPreviousPage = filter.PageNumber > 1,
+                HasNextPage = filter.PageNumber < (int)Math.Ceiling(result.TotalRecords / (double)filter.PageSize)
+            };
+            return new ApiResponse<List<ConsumableUsageDto>> { Success = true, Data = dtos, Pagination = paginationInfo, StatusCode = (int)HttpStatusCode.OK };
         }
 
         private ConsumableUsageDto MapUsageToDto(ConsumableUsage usage)
