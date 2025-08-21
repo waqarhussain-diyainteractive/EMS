@@ -54,8 +54,10 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("StudentProfileId")
                         .HasColumnType("int");
@@ -1423,7 +1425,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "tK/i1YEA/e3OZK5ncGUVtZ8T0xU7fcTTQlWLr8u7Tg0TRYJz8ZQFBgKk0nMVrkmA",
+                            PasswordHash = "PPsNQztQTYK8tPihjTnF6RF4pPfP/sXk061VJdyMuZsu5t+/cDa0aoz5eWp7ydU+",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });

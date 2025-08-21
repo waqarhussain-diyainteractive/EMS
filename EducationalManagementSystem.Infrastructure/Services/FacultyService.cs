@@ -218,9 +218,16 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 return new ApiResponse<List<FacultyBatchDto>> { Success = false, Message = "Invalid user token.", StatusCode = (int)HttpStatusCode.Unauthorized };
             }
 
-            // Get the faculty profile, making sure to include their assigned TradeBatches
+            // --- THIS IS THE FIX ---
+
+            // 1. Get the faculty profile with ALL relevant assignment data included.
             var faculty = await _context.Faculties
-                .Include(f => f.FacultyTrades)
+                .Include(f => f.FacultyAssignments)       // For specific batch assignments
+                    .ThenInclude(fa => fa.TradeBatch)
+                        .ThenInclude(tb => tb.ExaminationBoardTrade)
+                            .ThenInclude(ebt => ebt.Trade)
+                .Include(f => f.FacultyTrades)            // For general trade assignments
+                    .ThenInclude(ft => ft.Trade)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(f => f.UserId == userId);
 
@@ -229,20 +236,39 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 return new ApiResponse<List<FacultyBatchDto>> { Success = false, Message = "Faculty profile not found.", StatusCode = (int)HttpStatusCode.NotFound };
             }
 
-            var assignedTradeIds = faculty.FacultyTrades.Select(ft => ft.TradeId).ToList();
+            // 2. Get batches from SPECIFIC active assignments
+            var specificBatches = faculty.FacultyAssignments
+                .Where(fa => fa.IsActive)
+                .Select(fa => fa.TradeBatch);
 
-            var batches = await _context.TradeBatches
+            // 3. Get batches from GENERAL active assignments
+            var assignedTradeIds = faculty.FacultyTrades
+                .Where(ft => ft.IsActive)
+                .Select(ft => ft.TradeId);
+
+            var generalBatches = await _context.TradeBatches
                 .Include(tb => tb.ExaminationBoardTrade.Trade)
                 .Where(tb => assignedTradeIds.Contains(tb.ExaminationBoardTrade.TradeId))
-                .Select(tb => new FacultyBatchDto
-                {
-                    Id = tb.Id,
-                    BatchNumber = tb.BatchNumber,
-                    TradeName = tb.ExaminationBoardTrade.Trade.Name
-                })
                 .ToListAsync();
 
-            return new ApiResponse<List<FacultyBatchDto>> { Success = true, Data = batches, StatusCode = (int)HttpStatusCode.OK };
+            // 4. Combine the two lists and get the unique set of batches
+            //    Using .Union() ensures a batch isn't listed twice if it's assigned both ways.
+            var allUniqueBatches = specificBatches.Union(generalBatches).ToList();
+
+            // 5. Create the final DTOs with the student counts
+            var batchDtos = allUniqueBatches.Select(tb => new FacultyBatchDto
+            {
+                Id = tb.Id,
+                BatchNumber = tb.BatchNumber,
+                TradeName = tb.ExaminationBoardTrade.Trade.Name,
+                StudentsCount = _context.StudentProfiles
+                    .Count(sp => sp.Status == StudentStatus.Active &&
+                                 sp.StudentTrades.Any(st => st.TradeBatchId == tb.Id))
+            }).ToList();
+
+            // --- END OF FIX ---
+
+            return new ApiResponse<List<FacultyBatchDto>> { Success = true, Data = batchDtos, StatusCode = (int)HttpStatusCode.OK };
         }
 
         public async Task<ApiResponse> AssignTradeAsync(int facultyId, AssignTradeDto request)
