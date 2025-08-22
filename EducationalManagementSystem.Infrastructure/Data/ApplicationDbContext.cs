@@ -36,11 +36,26 @@ namespace EducationalManagementSystem.Infrastructure.Data
         public DbSet<StudentDocument> StudentDocuments { get; set; }
         public DbSet<AttendanceRecord> AttendanceRecords { get; set; }
         public DbSet<FacultyAssignment> FacultyAssignments { get; set; }
+        public DbSet<Permission> Permissions { get; set; }
+        public DbSet<RolePermission> RolePermissions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+            // Seed Permissions
+            modelBuilder.Entity<Permission>().HasData(
+                // Student Permissions
+                new Permission { Id = 1, Name = "Students.View", Description = "Can view student list", GroupName = "Students" },
+                new Permission { Id = 2, Name = "Students.Create", Description = "Can create new students", GroupName = "Students" },
+                new Permission { Id = 3, Name = "Students.Edit", Description = "Can edit student details", GroupName = "Students" },
+                new Permission { Id = 4, Name = "Students.Delete", Description = "Can delete students", GroupName = "Students" },
+
+                // Faculty Permissions
+                new Permission { Id = 5, Name = "Faculty.View", Description = "Can view faculty list", GroupName = "Faculty" },
+                new Permission { Id = 6, Name = "Faculty.Create", Description = "Can create new faculty", GroupName = "Faculty" }
+            );
 
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {

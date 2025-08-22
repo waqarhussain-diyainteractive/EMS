@@ -45,6 +45,7 @@ namespace EducationalManagementSystem.Infrastructure
             services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IAttendanceService, AttendanceService>();
+            services.AddScoped<IPermissionService, PermissionService>();
 
             return services;
         }

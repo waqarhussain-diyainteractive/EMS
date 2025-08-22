@@ -747,6 +747,114 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.ToTable("FeeTransactions");
                 });
 
+            modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.Permission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeletedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GroupName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Permissions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(2820),
+                            CreatedBy = 0,
+                            Description = "Can view student list",
+                            GroupName = "Students",
+                            IsDeleted = false,
+                            Name = "Students.View"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(3954),
+                            CreatedBy = 0,
+                            Description = "Can create new students",
+                            GroupName = "Students",
+                            IsDeleted = false,
+                            Name = "Students.Create"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(3956),
+                            CreatedBy = 0,
+                            Description = "Can edit student details",
+                            GroupName = "Students",
+                            IsDeleted = false,
+                            Name = "Students.Edit"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(3958),
+                            CreatedBy = 0,
+                            Description = "Can delete students",
+                            GroupName = "Students",
+                            IsDeleted = false,
+                            Name = "Students.Delete"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(3959),
+                            CreatedBy = 0,
+                            Description = "Can view faculty list",
+                            GroupName = "Faculty",
+                            IsDeleted = false,
+                            Name = "Faculty.View"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(3960),
+                            CreatedBy = 0,
+                            Description = "Can create new faculty",
+                            GroupName = "Faculty",
+                            IsDeleted = false,
+                            Name = "Faculty.Create"
+                        });
+                });
+
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.Role", b =>
                 {
                     b.Property<int>("Id")
@@ -828,6 +936,50 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsDeleted = false,
                             Name = "HR"
                         });
+                });
+
+            modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.RolePermission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeletedBy")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PermissionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PermissionId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("RolePermissions");
                 });
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.StudentDocument", b =>
@@ -1425,7 +1577,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "PPsNQztQTYK8tPihjTnF6RF4pPfP/sXk061VJdyMuZsu5t+/cDa0aoz5eWp7ydU+",
+                            PasswordHash = "AwQfilitjHV1GPFbYM6gNfiMfl8kRe0x1c2M2Sdr0MVpEuNrq6AHRPSzFdSrOb49",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });
@@ -1587,6 +1739,25 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("StudentProfile");
+                });
+
+            modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.RolePermission", b =>
+                {
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.Permission", "Permission")
+                        .WithMany()
+                        .HasForeignKey("PermissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EducationalManagementSystem.Domain.Entities.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Permission");
+
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.StudentDocument", b =>

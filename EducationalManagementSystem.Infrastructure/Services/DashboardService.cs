@@ -20,10 +20,10 @@ namespace EducationalManagementSystem.Infrastructure.Services
         public async Task<ApiResponse<DashboardDto>> GetDashboardDataAsync()
         {
             var today = DateTime.UtcNow;
+            var todayDateOnly = DateOnly.FromDateTime(today);
             var startOfMonth = new DateTime(today.Year, today.Month, 1);
             var endOfMonth = startOfMonth.AddMonths(1).AddDays(-1);
 
-            // Fetch active and upcoming batches in one query
             var relevantBatches = await _context.TradeBatches
                 .Where(b => b.Status == BatchStatus.Active || b.Status == BatchStatus.Upcoming)
                 .Include(b => b.ExaminationBoardTrade.Trade)
@@ -42,6 +42,27 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 .ThenBy(b => b.StartDate)
                 .ToListAsync();
 
+            // 1. Find all batches that are currently Active.
+            var activeBatchIds = await _context.TradeBatches
+                .Where(b => b.Status == BatchStatus.Active)
+                .Select(b => b.Id)
+                .ToListAsync();
+
+            // 2. Get all attendance records for today ONLY from those active batches.
+            var todaysRecords = await _context.AttendanceRecords
+                .Where(ar => ar.Date == todayDateOnly && activeBatchIds.Contains(ar.TradeBatchId))
+                .ToListAsync();
+
+            var presentCount = todaysRecords.Count(ar => ar.Status == AttendanceStatus.Present);
+
+            // The denominator should be all marked students (Present, Absent, Leave).
+            var totalMarked = todaysRecords.Count;
+
+            // 3. Calculate the overall percentage.
+            double attendancePercentage = totalMarked > 0
+                ? ((double)presentCount / totalMarked) * 100
+                : 0; // Default to 0 or 100 if no attendance is marked yet, based on your preference.
+
             var dashboardData = new DashboardDto
             {
                 TotalStudents = await _context.StudentProfiles.CountAsync(),
@@ -51,11 +72,13 @@ namespace EducationalManagementSystem.Infrastructure.Services
                 TotalConsumables = await _context.Consumables.CountAsync(),
                 TotalFeedbacks = await _context.StudentFeedbacks.CountAsync(),
 
+                // --- THIS IS THE FIX ---
+                AttendanceTodayPercentage = Math.Round(attendancePercentage, 1),
+
                 CurrentMonthFeeCollection = await _context.FeeTransactions
                     .Where(ft => ft.PaymentDate >= startOfMonth && ft.PaymentDate <= endOfMonth)
                     .SumAsync(ft => ft.FinalAmount),
 
-                // --- NEW: Calculate counts from the fetched list ---
                 ActiveBatchesCount = relevantBatches.Count(b => b.Status == BatchStatus.Active),
                 UpcomingBatchesCount = relevantBatches.Count(b => b.Status == BatchStatus.Upcoming),
                 Batches = relevantBatches

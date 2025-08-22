@@ -13,6 +13,7 @@ namespace EducationalManagementSystem.Shared.DTOs.Dashboard
         public decimal CurrentMonthFeeCollection { get; set; }
         public int ActiveBatchesCount { get; set; }
         public int UpcomingBatchesCount { get; set; }
+        public double AttendanceTodayPercentage { get; set; }
         public List<BatchDetailDto> Batches { get; set; } = new List<BatchDetailDto>();
     }
 
