@@ -81,7 +81,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
                     PhoneNumber = request.PhoneNumber,
                     PasswordHash = PasswordHasher.Hash(request.Password),
                     IsActive = false,
-                    RoleId = (int)UserRole.Faculty
+                    RoleId = (int)Domain.Enums.UserRole.Faculty
                 };
                 if (request.ProfilePicture != null)
                 {
@@ -513,7 +513,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
                                 Email = email,
                                 PhoneNumber = phone,
                                 PasswordHash = PasswordHasher.Hash(password),
-                                RoleId = (int)UserRole.Faculty,
+                                RoleId = (int)Domain.Enums.UserRole.Faculty,
                                 IsActive = true
                             };
                             usersToCreate.Add(user);

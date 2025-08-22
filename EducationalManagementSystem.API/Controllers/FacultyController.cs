@@ -1,5 +1,6 @@
 ﻿using EducationalManagementSystem.Application.Services;
 using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.Constants;
 using EducationalManagementSystem.Shared.DTOs.Faculty;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -21,10 +22,8 @@ namespace EducationalManagementSystem.API.Controllers
             _webHostEnvironment = webHostEnvironment;
         }
 
-        // --- Admin Endpoints (For SuperAdmin and Admin roles) ---
-
         [HttpGet]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Policy = Permissions.Faculty.View)]
         public async Task<IActionResult> GetAllFaculty([FromQuery] PaginationFilter filter)
         {
             var result = await _facultyService.GetAllFacultyAsync(filter);
@@ -32,6 +31,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = Permissions.Faculty.View)]
         [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
         public async Task<IActionResult> GetFacultyById(int id)
         {
@@ -40,7 +40,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Policy = Permissions.Faculty.Create)]
         public async Task<IActionResult> CreateFaculty([FromForm] CreateFacultyDto request)
         {
             var result = await _facultyService.CreateFacultyAsync(request);
@@ -48,7 +48,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
         
         [HttpPut("{id}")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Policy = Permissions.Faculty.Edit)]
         public async Task<IActionResult> UpdateFaculty(int id, [FromForm] UpdateFacultyDto request)
         {
             var result = await _facultyService.UpdateFacultyAsync(id, request);
@@ -56,7 +56,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Policy = Permissions.Faculty.Delete)]
         public async Task<IActionResult> DeleteFaculty(int id)
         {
             var result = await _facultyService.DeleteFacultyAsync(id);
@@ -64,6 +64,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("bulk-upload")]
+        [Authorize(Policy = Permissions.Faculty.Create)]
         public async Task<IActionResult> BulkUploadFaculty(IFormFile file)
         {
             var result = await _facultyService.BulkUploadFacultyAsync(file);
@@ -71,6 +72,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("template")]
+        [Authorize(Policy = Permissions.Faculty.Create)]
         public IActionResult DownloadTemplate()
         {
             // 5. Construct the full path to the file within wwwroot
@@ -98,7 +100,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("{facultyId}/trades")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Policy = Permissions.Faculty.ManageAssignments)]
         public async Task<IActionResult> AssignTrade(int facultyId, [FromBody] AssignTradeDto request)
         {
             var result = await _facultyService.AssignTradeAsync(facultyId, request);
@@ -106,7 +108,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("{facultyId}/assignments")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        [Authorize(Policy = Permissions.Faculty.ManageAssignments)]
         public async Task<IActionResult> GetAssignments(int facultyId)
         {
             var result = await _facultyService.GetAssignmentsAsync(facultyId);
@@ -114,7 +116,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("{facultyId}/assignments")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        [Authorize(Policy = Permissions.Faculty.ManageAssignments)]
         public async Task<IActionResult> CreateAssignment(int facultyId, [FromBody] CreateAssignmentDto request)
         {
             var result = await _facultyService.CreateAssignmentAsync(facultyId, request);
@@ -122,7 +124,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpDelete("assignments/{assignmentId}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        [Authorize(Policy = Permissions.Faculty.ManageAssignments)]
         public async Task<IActionResult> DeleteAssignment(int assignmentId, [FromQuery] string assignmentType)
         {
             var result = await _facultyService.DeleteAssignmentAsync(assignmentId, assignmentType);
@@ -130,7 +132,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPut("assignments/{assignmentId}/deactivate")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        [Authorize(Policy = Permissions.Faculty.ManageAssignments)]
         public async Task<IActionResult> DeactivateAssignment(int assignmentId, [FromQuery] string assignmentType)
         {
             var result = await _facultyService.DeactivateAssignmentAsync(assignmentId, assignmentType);
@@ -138,7 +140,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPut("assignments/{assignmentId}/reactivate")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        [Authorize(Policy = Permissions.Faculty.ManageAssignments)]
         public async Task<IActionResult> ReactivateAssignment(int assignmentId, [FromQuery] string assignmentType)
         {
             var result = await _facultyService.ReactivateAssignmentAsync(assignmentId, assignmentType);

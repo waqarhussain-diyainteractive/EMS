@@ -11,7 +11,6 @@ namespace EducationalManagementSystem.Domain.Entities
         public bool IsFree { get; set; } = false;
         public bool IsActive { get; set; } = true;
 
-        // Navigation Properties
         public virtual ExaminationBoard ExaminationBoard { get; set; } = null!;
         public virtual Trade Trade { get; set; } = null!;
     }

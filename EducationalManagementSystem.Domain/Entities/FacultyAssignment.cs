@@ -8,7 +8,6 @@ namespace EducationalManagementSystem.Domain.Entities
         public int TradeBatchId { get; set; }
         public bool IsActive { get; set; } = true;
 
-        // Navigation Properties
         public virtual Faculty Faculty { get; set; } = null!;
         public virtual TradeBatch TradeBatch { get; set; } = null!;
     }

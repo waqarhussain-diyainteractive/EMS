@@ -1,4 +1,5 @@
 ﻿using EducationalManagementSystem.Application.Services;
+using EducationalManagementSystem.Shared.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,6 +18,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("data")]
+        [Authorize(Policy = Permissions.Dashboard.View)]
         public async Task<IActionResult> GetData()
         {
             var result = await _dashboardService.GetDashboardDataAsync();

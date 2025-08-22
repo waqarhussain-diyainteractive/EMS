@@ -26,6 +26,8 @@ namespace EducationalManagementSystem.Infrastructure
             services.AddScoped<IConsumableRepository, ConsumableRepository>();
             services.AddScoped<IConsumableUsageRepository, ConsumableUsageRepository>();
             services.AddScoped<IAttendanceRecordRepository, AttendanceRecordRepository>();
+            services.AddScoped<IRoleRepository, RoleRepository>();
+            services.AddScoped<IPermissionRepository, PermissionRepository>();
 
             // Register Services
             services.AddScoped<IAuthService, AuthService>();

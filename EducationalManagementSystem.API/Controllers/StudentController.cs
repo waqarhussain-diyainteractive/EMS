@@ -1,5 +1,5 @@
 ﻿using EducationalManagementSystem.Application.Services;
-using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.Constants;
 using EducationalManagementSystem.Shared.DTOs.Student;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -22,7 +22,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        [Authorize(Policy = Permissions.Students.View)]
         public async Task<IActionResult> GetAllStudents([FromQuery] StudentPaginationFilter filter)
         {
             var result = await _studentService.GetAllStudentsAsync(filter);
@@ -30,7 +30,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        [Authorize(Policy = Permissions.Students.View)]
         public async Task<IActionResult> GetStudentById(int id)
         {
             var result = await _studentService.GetStudentByIdAsync(id);
@@ -38,7 +38,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        [Authorize(Policy = Permissions.Students.Create)]
         public async Task<IActionResult> CreateStudent([FromForm] CreateStudentDto request)
         {
             var result = await _studentService.CreateStudentAsync(request);
@@ -46,7 +46,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
         
         [HttpPut("{id}")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        [Authorize(Policy = Permissions.Students.Edit)]
         public async Task<IActionResult> UpdateStudent(int id, UpdateStudentDto request)
         {
             var result = await _studentService.UpdateStudentAsync(id, request);
@@ -54,7 +54,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPut("{id}/account")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        [Authorize(Policy = Permissions.Students.Edit)]
         public async Task<IActionResult> UpdateStudentAccount(int id, [FromBody] UpdateStudentAccountDto request)
         {
             var result = await _studentService.UpdateStudentAccountAsync(id, request);
@@ -62,7 +62,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Policy = Permissions.Students.Delete)]
         public async Task<IActionResult> DeleteStudent(int id)
         {
             var result = await _studentService.DeleteStudentAsync(id);
@@ -70,7 +70,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("bulk-upload")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        [Authorize(Policy = Permissions.Students.BulkUpload)]
         public async Task<IActionResult> BulkUploadStudents(IFormFile file)
         {
             var result = await _studentService.BulkUploadStudentsAsync(file);
@@ -78,6 +78,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("student-template")]
+        [Authorize(Policy = Permissions.Students.BulkUpload)]
         public IActionResult DownloadStudentTemplate()
         {
             var filePath = Path.Combine(_webHostEnvironment.WebRootPath, "templates", "Student_Bulk_Upload_Template.xlsx");
@@ -94,7 +95,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("my-enrollments/feedback")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}, {nameof(UserRole.Student)}")]
+        [Authorize(Roles = "Student")]
         public async Task<IActionResult> GetMyEnrollmentsForFeedback()
         {
             var result = await _studentService.GetMyEnrollmentsForFeedbackAsync();
@@ -102,7 +103,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("{studentProfileId}/enrollments")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        [Authorize(Policy = Permissions.Students.ManageEnrollments)]
         public async Task<IActionResult> EnrollStudent(int studentProfileId, [FromBody] EnrollStudentDto request)
         {
             var result = await _studentService.EnrollStudentAsync(studentProfileId, request);
@@ -110,7 +111,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpDelete("enrollments/{enrollmentId}")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+        [Authorize(Policy = Permissions.Students.ManageEnrollments)]
         public async Task<IActionResult> CancelEnrollment(int enrollmentId)
         {
             var result = await _studentService.CancelEnrollmentAsync(enrollmentId);

@@ -1,5 +1,5 @@
 ﻿using EducationalManagementSystem.Application.Services;
-using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.Constants;
 using EducationalManagementSystem.Shared.DTOs.Consumable;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -20,7 +20,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("record")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.Faculty)}")]
+        [Authorize(Policy = "Inventory.RecordUsage")]
         public async Task<IActionResult> RecordUsage([FromBody] RecordConsumableUsageDto request)
         {
             var result = await _usageService.RecordUsageAsync(request);
@@ -28,7 +28,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("report")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Policy = Permissions.Reports.ViewUsage)]
         public async Task<IActionResult> GetUsageReport([FromQuery] ConsumableUsageFilter filter)
         {
             var result = await _usageService.GetUsageReportAsync(filter);

@@ -1,5 +1,5 @@
 ﻿using EducationalManagementSystem.Application.Services;
-using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.Constants;
 using EducationalManagementSystem.Shared.DTOs.Trade;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +9,7 @@ namespace EducationalManagementSystem.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+    [Authorize]
     public class TradeController : ControllerBase
     {
         private readonly ITradeService _tradeService;
@@ -20,6 +20,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = Permissions.Trades.Create)]
         public async Task<IActionResult> CreateTrade([FromBody] CreateTradeDto request)
         {
             var result = await _tradeService.CreateTradeAsync(request);
@@ -27,6 +28,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = Permissions.Trades.View)]
         public async Task<IActionResult> GetAllTrades([FromQuery] PaginationFilter filter)
         {
             var result = await _tradeService.GetAllTradesAsync(filter);
@@ -34,6 +36,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = Permissions.Trades.View)]
         public async Task<IActionResult> GetTradeById(int id)
         {
             var result = await _tradeService.GetTradeByIdAsync(id);
@@ -41,6 +44,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = Permissions.Trades.Edit)]
         public async Task<IActionResult> UpdateTrade(int id, [FromBody] UpdateTradeDto request)
         {
             var result = await _tradeService.UpdateTradeAsync(id, request);
@@ -48,6 +52,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = Permissions.Trades.Delete)]
         public async Task<IActionResult> DeleteTrade(int id)
         {
             var result = await _tradeService.DeleteTradeAsync(id);

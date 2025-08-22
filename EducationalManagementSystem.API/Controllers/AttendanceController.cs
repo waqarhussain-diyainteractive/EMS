@@ -1,5 +1,5 @@
 ﻿using EducationalManagementSystem.Application.Services;
-using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.Constants;
 using EducationalManagementSystem.Shared.DTOs.Attendance;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -20,7 +20,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("sheet")]
-        [Authorize(Roles = $"{nameof(UserRole.Faculty)},{nameof(UserRole.Admin)}")]
+        [Authorize(Policy = Permissions.Attendance.Mark)]
         public async Task<IActionResult> GetSheet(int tradeBatchId, DateTime date)
         {
             var result = await _attendanceService.GetAttendanceSheetAsync(tradeBatchId, DateOnly.FromDateTime(date));
@@ -28,7 +28,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("mark")]
-        [Authorize(Roles = $"{nameof(UserRole.Faculty)}")]
+        [Authorize(Policy = Permissions.Attendance.Mark)]
         public async Task<IActionResult> Mark([FromBody] MarkAttendanceDto request)
         {
             var result = await _attendanceService.MarkAttendanceAsync(request);
@@ -36,7 +36,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("report")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Policy = Permissions.Reports.ViewAttendance)]
         public async Task<IActionResult> GetAdminReport([FromQuery] AttendanceReportFilter filter)
         {
             var result = await _attendanceService.GetAdminAttendanceReportAsync(filter);

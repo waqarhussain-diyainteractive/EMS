@@ -1,5 +1,5 @@
 ﻿using EducationalManagementSystem.Application.Services;
-using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.Constants;
 using EducationalManagementSystem.Shared.DTOs.Feedback;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -28,7 +28,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Policy = Permissions.Feedback.View)]
         public async Task<IActionResult> GetAllFeedback([FromQuery] PaginationFilter filter)
         {
             var result = await _feedbackService.GetAllFeedbackAsync(filter);
@@ -36,7 +36,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+        [Authorize(Policy = Permissions.Feedback.View)]
         public async Task<IActionResult> GetFeedbackById(int id)
         {
             var result = await _feedbackService.GetFeedbackByIdAsync(id);

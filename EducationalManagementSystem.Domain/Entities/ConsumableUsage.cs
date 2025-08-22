@@ -13,7 +13,6 @@ namespace EducationalManagementSystem.Domain.Entities
         public string? Purpose { get; set; }
         public string? Remarks { get; set; }
 
-        // Navigation Properties
         public virtual Consumable Consumable { get; set; } = null!;
         public virtual Faculty Faculty { get; set; } = null!;
         public virtual Trade Trade { get; set; } = null!;

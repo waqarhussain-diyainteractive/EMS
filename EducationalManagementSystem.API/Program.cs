@@ -1,8 +1,11 @@
+using EducationalManagementSystem.API.Authorization;
 using EducationalManagementSystem.API.Middleware;
 using EducationalManagementSystem.Infrastructure;
 using EducationalManagementSystem.Infrastructure.Data;
 using EducationalManagementSystem.Infrastructure.Settings;
+using EducationalManagementSystem.Shared.Constants;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.IdentityModel.Tokens;
@@ -22,6 +25,23 @@ builder.Services.AddCors(options =>
                                 .AllowAnyHeader()
                                 .AllowAnyMethod();
                       });
+});
+
+builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+builder.Services.AddAuthorization(options =>
+{
+    // This dynamically creates a policy for each permission in your Permissions class
+    var permissions = typeof(Permissions).GetNestedTypes()
+        .SelectMany(t => t.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+        .Where(f => f.IsLiteral && !f.IsInitOnly)
+        .Select(f => f.GetValue(null) as string)
+        .Where(p => p != null)
+        .ToList();
+
+    foreach (var permission in permissions)
+    {
+        options.AddPolicy(permission, policy => policy.Requirements.Add(new PermissionRequirement(permission)));
+    }
 });
 
 // === 1. Add and Validate Settings ===

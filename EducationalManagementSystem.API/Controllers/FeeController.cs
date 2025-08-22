@@ -1,5 +1,5 @@
 ﻿using EducationalManagementSystem.Application.Services;
-using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.Constants;
 using EducationalManagementSystem.Shared.DTOs.Fee;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +9,7 @@ namespace EducationalManagementSystem.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)},{nameof(UserRole.HR)}")]
+    [Authorize]
     public class FeeController : ControllerBase
     {
         private readonly IFeeService _feeService;
@@ -20,6 +20,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("record-payment")]
+        [Authorize(Policy = Permissions.Fees.RecordPayment)]
         public async Task<IActionResult> RecordPayment([FromBody] RecordPaymentDto request)
         {
             var result = await _feeService.RecordPaymentAsync(request);
@@ -27,6 +28,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = Permissions.Fees.View)]
         public async Task<IActionResult> GetAllTransactions([FromQuery] FeeTransactionFilter filter)
         {
             var result = await _feeService.GetAllTransactionsAsync(filter);
@@ -34,6 +36,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = Permissions.Fees.Edit)]
         public async Task<IActionResult> UpdateTransaction(int id, [FromBody] UpdateFeeTransactionDto request)
         {
             var result = await _feeService.UpdateTransactionAsync(id, request);
@@ -41,6 +44,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = Permissions.Fees.Delete)]
         public async Task<IActionResult> DeleteTransaction(int id)
         {
             var result = await _feeService.DeleteTransactionAsync(id);

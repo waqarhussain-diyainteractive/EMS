@@ -49,7 +49,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
             }
 
             // 2. Check if the user's role is one of the allowed roles
-            var allowedRoles = new[] { nameof(UserRole.SuperAdmin), nameof(UserRole.Admin), nameof(UserRole.Faculty) };
+            var allowedRoles = new[] { nameof(Domain.Enums.UserRole.SuperAdmin), nameof(Domain.Enums.UserRole.Admin), nameof(Domain.Enums.UserRole.Faculty) };
             if (!allowedRoles.Contains(userRoleClaim))
             {
                 return new ApiResponse<ConsumableUsageDto> { Success = false, Message = "You are not authorized to record consumable usage.", StatusCode = (int)HttpStatusCode.Forbidden };
@@ -58,7 +58,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
             Faculty? facultyProfile;
 
             // 3. Determine which Faculty profile to associate with the record
-            if (userRoleClaim == nameof(UserRole.Faculty))
+            if (userRoleClaim == nameof(Domain.Enums.UserRole.Faculty))
             {
                 // If the user is a Faculty, find their specific profile
                 facultyProfile = (await _facultyRepository.FindAsync(f => f.UserId == currentUserId)).FirstOrDefault();

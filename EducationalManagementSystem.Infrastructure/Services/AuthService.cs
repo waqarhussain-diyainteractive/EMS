@@ -22,6 +22,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
     public class AuthService : IAuthService
     {
         private readonly IUserRepository _userRepository;
+        private readonly IRoleRepository _roleRepository;
         private readonly IStudentUserRepository _studentUserRepository;
         private readonly IStudentProfileRepository _studentProfileRepository;
         private readonly IJwtService _jwtService;
@@ -32,6 +33,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
 
         public AuthService(
             IUserRepository userRepository,
+            IRoleRepository roleRepository,
             IStudentUserRepository studentUserRepository,
             IStudentProfileRepository studentProfileRepository,
             IJwtService jwtService,
@@ -41,6 +43,7 @@ namespace EducationalManagementSystem.Infrastructure.Services
             ApplicationDbContext context)
         {
             _userRepository = userRepository;
+            _roleRepository = roleRepository;
             _studentUserRepository = studentUserRepository;
             _studentProfileRepository = studentProfileRepository;
             _jwtService = jwtService;
@@ -290,13 +293,39 @@ namespace EducationalManagementSystem.Infrastructure.Services
             user.RefreshTokenExpiry = DateTime.UtcNow.AddMinutes(_jwtSettings.RefreshTokenExpiryInMinutes);
             await _userRepository.UpdateAsync(user);
 
+            var userWithDetails = await _userRepository.GetUserByIdWithRoleAsync(user.Id);
             var accessToken = _jwtService.GenerateAccessTokenForStaff(user);
+
+            // 1. Get all roles assigned to this user
+            var userRoleIds = await _context.Users
+                .Where(ur => ur.RoleId == user.Id)
+                .Select(ur => ur.RoleId)
+                .ToListAsync();
+
+            // 2. Get all permissions associated with those roles (distinct to avoid duplicates)
+            var permissions = await _context.RolePermissions
+                .Where(rp => rp.RoleId == user.RoleId)
+                .Select(rp => rp.Permission.Name)
+                .Distinct()
+                .ToListAsync();
+
             var response = new AuthResponseDto
             {
                 AccessToken = accessToken,
                 RefreshToken = user.RefreshToken,
                 RefreshTokenExpiry = user.RefreshTokenExpiry.Value,
-                User = new UserDto { Id = user.Id, Name = user.Name, Email = user.Email, Role = user.Role.Name, IsActive = user.IsActive, LastLoginAt = user.LastLoginAt, ProfilePicture = user.ProfilePicture }
+                User = new UserDto
+                {
+                    Id = userWithDetails.Id,
+                    Name = userWithDetails.Name,
+                    Email = userWithDetails.Email,
+                    Role = userWithDetails.Role.Name,
+                    IsActive = userWithDetails.IsActive,
+                    LastLoginAt = userWithDetails.LastLoginAt,
+                    ProfilePicture = userWithDetails.ProfilePicture
+                },
+                // 3. Add the permissions to the response
+                Permissions = permissions
             };
             return new ApiResponse<AuthResponseDto> { Success = true, Data = response, Message = SuccessMessages.LOGIN_SUCCESS, StatusCode = (int)HttpStatusCode.OK };
         }

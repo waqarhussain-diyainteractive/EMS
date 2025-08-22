@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace EducationalManagementSystem.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialSchema : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -48,7 +48,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     UnitPrice = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     StockQuantity = table.Column<int>(type: "int", nullable: false),
                     MinimumStockLevel = table.Column<int>(type: "int", nullable: false),
-                    Source = table.Column<int>(type: "int", nullable: false),
+                    Source = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -89,13 +89,34 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Permissions",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    GroupName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    UpdatedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DeletedBy = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Permissions", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Roles",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -115,8 +136,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     PhoneNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     ProfilePicture = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
@@ -161,6 +182,39 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Trades", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "RolePermissions",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    RoleId = table.Column<int>(type: "int", nullable: false),
+                    PermissionId = table.Column<int>(type: "int", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    UpdatedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DeletedBy = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RolePermissions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_RolePermissions_Permissions_PermissionId",
+                        column: x => x.PermissionId,
+                        principalTable: "Permissions",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_RolePermissions_Roles_RoleId",
+                        column: x => x.RoleId,
+                        principalTable: "Roles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -216,7 +270,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     NicIssueDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     DateOfBirth = table.Column<DateTime>(type: "datetime2", nullable: true),
                     PlaceOfBirth = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Gender = table.Column<int>(type: "int", nullable: false),
+                    Gender = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Qualification = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     LastSchoolAttended = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     FatherName = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -227,7 +281,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     EnrollmentDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsFeePaid = table.Column<bool>(type: "bit", nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -285,74 +339,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "TradeBatches",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ExaminationBoardTradeId = table.Column<int>(type: "int", nullable: false),
-                    BatchNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Session = table.Column<int>(type: "int", nullable: false),
-                    StartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    EndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    MaxStudents = table.Column<int>(type: "int", nullable: true),
-                    CurrentStudents = table.Column<int>(type: "int", nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CreatedBy = table.Column<int>(type: "int", nullable: false),
-                    UpdatedBy = table.Column<int>(type: "int", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    DeletedBy = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_TradeBatches", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_TradeBatches_Trades_ExaminationBoardTradeId",
-                        column: x => x.ExaminationBoardTradeId,
-                        principalTable: "Trades",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "TradeConsumables",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TradeId = table.Column<int>(type: "int", nullable: false),
-                    ConsumableId = table.Column<int>(type: "int", nullable: false),
-                    RequiredQuantity = table.Column<int>(type: "int", nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CreatedBy = table.Column<int>(type: "int", nullable: false),
-                    UpdatedBy = table.Column<int>(type: "int", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    DeletedBy = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_TradeConsumables", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_TradeConsumables_Consumables_ConsumableId",
-                        column: x => x.ConsumableId,
-                        principalTable: "Consumables",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_TradeConsumables_Trades_TradeId",
-                        column: x => x.TradeId,
-                        principalTable: "Trades",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "AuditLogs",
                 columns: table => new
                 {
@@ -403,13 +389,14 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     EmployeeId = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     CNIC = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
                     DateOfBirth = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    Gender = table.Column<int>(type: "int", nullable: false),
+                    Gender = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Qualification = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Experience = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Specialization = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    MaritalStatus = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    ReferenceEmployeeId = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     JoiningDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Salary = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -436,14 +423,14 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     StudentProfileId = table.Column<int>(type: "int", nullable: false),
-                    FeeType = table.Column<int>(type: "int", nullable: false),
+                    FeeType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     DiscountAmount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
                     FinalAmount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     PaymentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     PaymentMethod = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     TransactionReference = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Remarks = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -465,21 +452,14 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "StudentFeedbacks",
+                name: "StudentDocuments",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     StudentProfileId = table.Column<int>(type: "int", nullable: false),
-                    TradeId = table.Column<int>(type: "int", nullable: false),
-                    TradeBatchId = table.Column<int>(type: "int", nullable: false),
-                    TrainingQualityRating = table.Column<int>(type: "int", nullable: false),
-                    FacilityRating = table.Column<int>(type: "int", nullable: false),
-                    InstructorRating = table.Column<int>(type: "int", nullable: false),
-                    OverallRating = table.Column<int>(type: "int", nullable: false),
-                    Comments = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Suggestions = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    FeedbackDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    DocumentType = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    FilePath = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -490,37 +470,65 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_StudentFeedbacks", x => x.Id);
+                    table.PrimaryKey("PK_StudentDocuments", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_StudentFeedbacks_StudentProfiles_StudentProfileId",
+                        name: "FK_StudentDocuments_StudentProfiles_StudentProfileId",
                         column: x => x.StudentProfileId,
                         principalTable: "StudentProfiles",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_StudentFeedbacks_TradeBatches_TradeBatchId",
-                        column: x => x.TradeBatchId,
-                        principalTable: "TradeBatches",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_StudentFeedbacks_Trades_TradeId",
-                        column: x => x.TradeId,
-                        principalTable: "Trades",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "StudentTrades",
+                name: "TradeBatches",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    StudentProfileId = table.Column<int>(type: "int", nullable: false),
-                    TradeBatchId = table.Column<int>(type: "int", nullable: false),
-                    EnrollmentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CompletionDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ExaminationBoardTradeId = table.Column<int>(type: "int", nullable: false),
+                    BatchNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Session = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    StartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    EndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    StartTime = table.Column<TimeOnly>(type: "time", nullable: true),
+                    EndTime = table.Column<TimeOnly>(type: "time", nullable: true),
+                    MaxStudents = table.Column<int>(type: "int", nullable: true),
+                    CurrentStudents = table.Column<int>(type: "int", nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    TradeId = table.Column<int>(type: "int", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    UpdatedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DeletedBy = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TradeBatches", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_TradeBatches_ExaminationBoardTrades_ExaminationBoardTradeId",
+                        column: x => x.ExaminationBoardTradeId,
+                        principalTable: "ExaminationBoardTrades",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_TradeBatches_Trades_TradeId",
+                        column: x => x.TradeId,
+                        principalTable: "Trades",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FacultyTrades",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FacultyId = table.Column<int>(type: "int", nullable: false),
+                    TradeId = table.Column<int>(type: "int", nullable: false),
+                    AssignedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -532,19 +540,62 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_StudentTrades", x => x.Id);
+                    table.PrimaryKey("PK_FacultyTrades", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_StudentTrades_StudentProfiles_StudentProfileId",
+                        name: "FK_FacultyTrades_Faculties_FacultyId",
+                        column: x => x.FacultyId,
+                        principalTable: "Faculties",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_FacultyTrades_Trades_TradeId",
+                        column: x => x.TradeId,
+                        principalTable: "Trades",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AttendanceRecords",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StudentProfileId = table.Column<int>(type: "int", nullable: false),
+                    TradeBatchId = table.Column<int>(type: "int", nullable: false),
+                    MarkedByFacultyId = table.Column<int>(type: "int", nullable: false),
+                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Remarks = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    UpdatedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DeletedBy = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AttendanceRecords", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AttendanceRecords_Faculties_MarkedByFacultyId",
+                        column: x => x.MarkedByFacultyId,
+                        principalTable: "Faculties",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_AttendanceRecords_StudentProfiles_StudentProfileId",
                         column: x => x.StudentProfileId,
                         principalTable: "StudentProfiles",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_StudentTrades_TradeBatches_TradeBatchId",
+                        name: "FK_AttendanceRecords_TradeBatches_TradeBatchId",
                         column: x => x.TradeBatchId,
                         principalTable: "TradeBatches",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -599,14 +650,13 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "FacultyTrades",
+                name: "FacultyAssignments",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     FacultyId = table.Column<int>(type: "int", nullable: false),
-                    TradeId = table.Column<int>(type: "int", nullable: false),
-                    AssignedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    TradeBatchId = table.Column<int>(type: "int", nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -618,17 +668,92 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_FacultyTrades", x => x.Id);
+                    table.PrimaryKey("PK_FacultyAssignments", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_FacultyTrades_Faculties_FacultyId",
+                        name: "FK_FacultyAssignments_Faculties_FacultyId",
                         column: x => x.FacultyId,
                         principalTable: "Faculties",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_FacultyTrades_Trades_TradeId",
-                        column: x => x.TradeId,
-                        principalTable: "Trades",
+                        name: "FK_FacultyAssignments_TradeBatches_TradeBatchId",
+                        column: x => x.TradeBatchId,
+                        principalTable: "TradeBatches",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StudentTrades",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StudentProfileId = table.Column<int>(type: "int", nullable: false),
+                    TradeBatchId = table.Column<int>(type: "int", nullable: false),
+                    EnrollmentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CompletionDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    UpdatedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DeletedBy = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StudentTrades", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_StudentTrades_StudentProfiles_StudentProfileId",
+                        column: x => x.StudentProfileId,
+                        principalTable: "StudentProfiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_StudentTrades_TradeBatches_TradeBatchId",
+                        column: x => x.TradeBatchId,
+                        principalTable: "TradeBatches",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StudentFeedbacks",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StudentTradeId = table.Column<int>(type: "int", nullable: false),
+                    TrainingQualityRating = table.Column<int>(type: "int", nullable: false),
+                    FacilityRating = table.Column<int>(type: "int", nullable: false),
+                    InstructorRating = table.Column<int>(type: "int", nullable: false),
+                    OverallRating = table.Column<int>(type: "int", nullable: false),
+                    Comments = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Suggestions = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    FeedbackDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    StudentProfileId = table.Column<int>(type: "int", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    UpdatedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DeletedBy = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StudentFeedbacks", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_StudentFeedbacks_StudentProfiles_StudentProfileId",
+                        column: x => x.StudentProfileId,
+                        principalTable: "StudentProfiles",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_StudentFeedbacks_StudentTrades_StudentTradeId",
+                        column: x => x.StudentTradeId,
+                        principalTable: "StudentTrades",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -639,20 +764,141 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 values: new object[] { 1, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 1, null, null, "The duration in minutes for which a generated OTP is valid.", true, false, "OtpExpiryInMinutes", null, null, "10" });
 
             migrationBuilder.InsertData(
-                table: "Roles",
-                columns: new[] { "Id", "CreatedAt", "CreatedBy", "DeletedAt", "DeletedBy", "Description", "IsDeleted", "Name", "UpdatedAt", "UpdatedBy" },
+                table: "Permissions",
+                columns: new[] { "Id", "CreatedAt", "CreatedBy", "DeletedAt", "DeletedBy", "Description", "GroupName", "IsDeleted", "Name", "UpdatedAt", "UpdatedBy" },
                 values: new object[,]
                 {
-                    { 1, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 1, null, null, "Full system access.", false, "SuperAdmin", null, null },
-                    { 2, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 1, null, null, "Administrative access.", false, "Admin", null, null },
-                    { 3, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 1, null, null, "Faculty member access.", false, "Faculty", null, null },
-                    { 4, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 1, null, null, "Human Resources access.", false, "HR", null, null }
+                    { 1, new DateTime(2025, 8, 22, 17, 37, 30, 60, DateTimeKind.Utc).AddTicks(9141), 0, null, null, "Can view dashboard analytics", "Dashboard", false, "Dashboard.View", null, null },
+                    { 2, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(323), 0, null, null, "Can view staff users", "User Management", false, "Users.View", null, null },
+                    { 3, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(326), 0, null, null, "Can create staff users", "User Management", false, "Users.Create", null, null },
+                    { 4, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(328), 0, null, null, "Can edit staff users", "User Management", false, "Users.Edit", null, null },
+                    { 5, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(368), 0, null, null, "Can delete staff users", "User Management", false, "Users.Delete", null, null },
+                    { 6, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(393), 0, null, null, "Can view roles", "Role Management", false, "Roles.View", null, null },
+                    { 7, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(395), 0, null, null, "Can create roles", "Role Management", false, "Roles.Create", null, null },
+                    { 8, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(396), 0, null, null, "Can edit roles", "Role Management", false, "Roles.Edit", null, null },
+                    { 9, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(397), 0, null, null, "Can delete roles", "Role Management", false, "Roles.Delete", null, null },
+                    { 10, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(400), 0, null, null, "Can manage role permissions", "Role Management", false, "Permissions.Manage", null, null },
+                    { 11, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(401), 0, null, null, "Can view faculty", "Faculty Management", false, "Faculty.View", null, null },
+                    { 12, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(403), 0, null, null, "Can create faculty", "Faculty Management", false, "Faculty.Create", null, null },
+                    { 13, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(404), 0, null, null, "Can edit faculty", "Faculty Management", false, "Faculty.Edit", null, null },
+                    { 14, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(405), 0, null, null, "Can delete faculty", "Faculty Management", false, "Faculty.Delete", null, null },
+                    { 15, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(406), 0, null, null, "Can manage faculty assignments", "Faculty Management", false, "Faculty.ManageAssignments", null, null },
+                    { 16, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(408), 0, null, null, "Can view students", "Student Management", false, "Students.View", null, null },
+                    { 17, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(409), 0, null, null, "Can create students", "Student Management", false, "Students.Create", null, null },
+                    { 18, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(411), 0, null, null, "Can edit students", "Student Management", false, "Students.Edit", null, null },
+                    { 19, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(413), 0, null, null, "Can delete students", "Student Management", false, "Students.Delete", null, null },
+                    { 20, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(415), 0, null, null, "Can bulk upload students", "Student Management", false, "Students.BulkUpload", null, null },
+                    { 21, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(417), 0, null, null, "Can manage student enrollments", "Student Management", false, "Students.ManageEnrollments", null, null },
+                    { 22, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(418), 0, null, null, "Can view boards", "Academic Setup", false, "Boards.View", null, null },
+                    { 23, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(419), 0, null, null, "Can create boards", "Academic Setup", false, "Boards.Create", null, null },
+                    { 24, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(420), 0, null, null, "Can edit boards", "Academic Setup", false, "Boards.Edit", null, null },
+                    { 25, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(422), 0, null, null, "Can delete boards", "Academic Setup", false, "Boards.Delete", null, null },
+                    { 26, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(423), 0, null, null, "Can view trades", "Academic Setup", false, "Trades.View", null, null },
+                    { 27, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(424), 0, null, null, "Can create trades", "Academic Setup", false, "Trades.Create", null, null },
+                    { 28, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(425), 0, null, null, "Can edit trades", "Academic Setup", false, "Trades.Edit", null, null },
+                    { 29, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(426), 0, null, null, "Can delete trades", "Academic Setup", false, "Trades.Delete", null, null },
+                    { 30, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(428), 0, null, null, "Can view batches", "Academic Setup", false, "Batches.View", null, null },
+                    { 31, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(429), 0, null, null, "Can create batches", "Academic Setup", false, "Batches.Create", null, null },
+                    { 32, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(430), 0, null, null, "Can edit batches", "Academic Setup", false, "Batches.Edit", null, null },
+                    { 33, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(431), 0, null, null, "Can delete batches", "Academic Setup", false, "Batches.Delete", null, null },
+                    { 34, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(434), 0, null, null, "Can view inventory", "Inventory", false, "Inventory.View", null, null },
+                    { 35, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(435), 0, null, null, "Can create inventory items", "Inventory", false, "Inventory.Create", null, null },
+                    { 36, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(436), 0, null, null, "Can edit inventory items", "Inventory", false, "Inventory.Edit", null, null },
+                    { 37, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(438), 0, null, null, "Can delete inventory items", "Inventory", false, "Inventory.Delete", null, null },
+                    { 38, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(439), 0, null, null, "Can add stock to inventory", "Inventory", false, "Inventory.AddStock", null, null },
+                    { 39, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(440), 0, null, null, "Can record consumable usage", "Inventory", false, "Inventory.RecordUsage", null, null },
+                    { 40, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(441), 0, null, null, "Can view usage reports", "Reports", false, "Reports.ViewUsage", null, null },
+                    { 41, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(442), 0, null, null, "Can view attendance reports", "Reports", false, "Reports.ViewAttendance", null, null },
+                    { 42, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(443), 0, null, null, "Can view fee transactions", "Fees", false, "Fees.View", null, null },
+                    { 43, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(445), 0, null, null, "Can record payments", "Fees", false, "Fees.RecordPayment", null, null },
+                    { 44, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(446), 0, null, null, "Can edit fee transactions", "Fees", false, "Fees.Edit", null, null },
+                    { 45, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(447), 0, null, null, "Can delete fee transactions", "Fees", false, "Fees.Delete", null, null },
+                    { 46, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(448), 0, null, null, "Can view student feedback", "Feedback", false, "Feedback.View", null, null },
+                    { 47, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(449), 0, null, null, "Can mark attendance", "Attendance", false, "Attendance.Mark", null, null }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Roles",
+                columns: new[] { "Id", "CreatedAt", "CreatedBy", "DeletedAt", "DeletedBy", "IsDeleted", "Name", "UpdatedAt", "UpdatedBy" },
+                values: new object[,]
+                {
+                    { 1, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 1, null, null, false, "SuperAdmin", null, null },
+                    { 2, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 1, null, null, false, "Admin", null, null }
+                });
+
+            migrationBuilder.InsertData(
+                table: "RolePermissions",
+                columns: new[] { "Id", "CreatedAt", "CreatedBy", "DeletedAt", "DeletedBy", "IsDeleted", "PermissionId", "RoleId", "UpdatedAt", "UpdatedBy" },
+                values: new object[,]
+                {
+                    { 1, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(4848), 0, null, null, false, 1, 1, null, null },
+                    { 2, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5759), 0, null, null, false, 2, 1, null, null },
+                    { 3, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5761), 0, null, null, false, 3, 1, null, null },
+                    { 4, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5762), 0, null, null, false, 4, 1, null, null },
+                    { 5, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5779), 0, null, null, false, 5, 1, null, null },
+                    { 6, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5780), 0, null, null, false, 6, 1, null, null },
+                    { 7, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5781), 0, null, null, false, 7, 1, null, null },
+                    { 8, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5781), 0, null, null, false, 8, 1, null, null },
+                    { 9, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5782), 0, null, null, false, 9, 1, null, null },
+                    { 10, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5782), 0, null, null, false, 10, 1, null, null },
+                    { 11, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5783), 0, null, null, false, 11, 1, null, null },
+                    { 12, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5783), 0, null, null, false, 12, 1, null, null },
+                    { 13, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5784), 0, null, null, false, 13, 1, null, null },
+                    { 14, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5785), 0, null, null, false, 14, 1, null, null },
+                    { 15, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5785), 0, null, null, false, 15, 1, null, null },
+                    { 16, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5786), 0, null, null, false, 16, 1, null, null },
+                    { 17, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5786), 0, null, null, false, 17, 1, null, null },
+                    { 18, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5787), 0, null, null, false, 18, 1, null, null },
+                    { 19, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5788), 0, null, null, false, 19, 1, null, null },
+                    { 20, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5788), 0, null, null, false, 20, 1, null, null },
+                    { 21, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5789), 0, null, null, false, 21, 1, null, null },
+                    { 22, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5789), 0, null, null, false, 22, 1, null, null },
+                    { 23, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5790), 0, null, null, false, 23, 1, null, null },
+                    { 24, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5790), 0, null, null, false, 24, 1, null, null },
+                    { 25, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5791), 0, null, null, false, 25, 1, null, null },
+                    { 26, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5791), 0, null, null, false, 26, 1, null, null },
+                    { 27, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5792), 0, null, null, false, 27, 1, null, null },
+                    { 28, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5792), 0, null, null, false, 28, 1, null, null },
+                    { 29, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5793), 0, null, null, false, 29, 1, null, null },
+                    { 30, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5794), 0, null, null, false, 30, 1, null, null },
+                    { 31, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5794), 0, null, null, false, 31, 1, null, null },
+                    { 32, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5795), 0, null, null, false, 32, 1, null, null },
+                    { 33, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5795), 0, null, null, false, 33, 1, null, null },
+                    { 34, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5796), 0, null, null, false, 34, 1, null, null },
+                    { 35, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5796), 0, null, null, false, 35, 1, null, null },
+                    { 36, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5797), 0, null, null, false, 36, 1, null, null },
+                    { 37, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5797), 0, null, null, false, 37, 1, null, null },
+                    { 38, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5798), 0, null, null, false, 38, 1, null, null },
+                    { 39, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5798), 0, null, null, false, 39, 1, null, null },
+                    { 40, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5799), 0, null, null, false, 40, 1, null, null },
+                    { 41, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5799), 0, null, null, false, 41, 1, null, null },
+                    { 42, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5800), 0, null, null, false, 42, 1, null, null },
+                    { 43, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5800), 0, null, null, false, 43, 1, null, null },
+                    { 44, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5801), 0, null, null, false, 44, 1, null, null },
+                    { 45, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5801), 0, null, null, false, 45, 1, null, null },
+                    { 46, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5802), 0, null, null, false, 46, 1, null, null },
+                    { 47, new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5803), 0, null, null, false, 47, 1, null, null }
                 });
 
             migrationBuilder.InsertData(
                 table: "Users",
                 columns: new[] { "Id", "CreatedAt", "CreatedBy", "DeletedAt", "DeletedBy", "Email", "IsActive", "IsDeleted", "IsEmailVerified", "IsPhoneVerified", "LastLoginAt", "Name", "OtpCode", "OtpExpiry", "OtpType", "PasswordHash", "PhoneNumber", "ProfilePicture", "RefreshToken", "RefreshTokenExpiry", "RoleId", "UpdatedAt", "UpdatedBy" },
-                values: new object[] { 1, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 1, null, null, "waqar.hussain.keeryo@gmail.com", true, false, true, true, null, "Waqar Hussain", null, null, null, "aZLAjFhgeDK0yRjWR1+z0g0ypg2LQaPxX7RS7HmNnsdYUQnjvCy84Juj8W5dMxzx", "+923022900449", null, null, null, 1, null, null });
+                values: new object[] { 1, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 1, null, null, "waqar.hussain.keeryo@gmail.com", true, false, true, true, null, "Waqar Hussain", null, null, null, "vnSGNF8cmm+t07Uk2PE7DdCwU1XPgbecb4FnGzQPW//fh+ObTKlwhLPriKtFzoW1", "+923022900449", null, null, null, 1, null, null });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AttendanceRecords_MarkedByFacultyId",
+                table: "AttendanceRecords",
+                column: "MarkedByFacultyId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AttendanceRecords_StudentProfileId",
+                table: "AttendanceRecords",
+                column: "StudentProfileId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AttendanceRecords_TradeBatchId",
+                table: "AttendanceRecords",
+                column: "TradeBatchId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AuditLogs_StudentUserId",
@@ -732,6 +978,16 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_FacultyAssignments_FacultyId",
+                table: "FacultyAssignments",
+                column: "FacultyId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FacultyAssignments_TradeBatchId",
+                table: "FacultyAssignments",
+                column: "TradeBatchId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_FacultyTrades_FacultyId_TradeId",
                 table: "FacultyTrades",
                 columns: new[] { "FacultyId", "TradeId" },
@@ -748,26 +1004,36 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 column: "StudentProfileId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_PermissionId",
+                table: "RolePermissions",
+                column: "PermissionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RolePermissions_RoleId",
+                table: "RolePermissions",
+                column: "RoleId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Roles_Name",
                 table: "Roles",
                 column: "Name",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_StudentFeedbacks_StudentProfileId_TradeId_TradeBatchId",
+                name: "IX_StudentDocuments_StudentProfileId",
+                table: "StudentDocuments",
+                column: "StudentProfileId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentFeedbacks_StudentProfileId",
                 table: "StudentFeedbacks",
-                columns: new[] { "StudentProfileId", "TradeId", "TradeBatchId" },
+                column: "StudentProfileId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentFeedbacks_StudentTradeId",
+                table: "StudentFeedbacks",
+                column: "StudentTradeId",
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_StudentFeedbacks_TradeBatchId",
-                table: "StudentFeedbacks",
-                column: "TradeBatchId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_StudentFeedbacks_TradeId",
-                table: "StudentFeedbacks",
-                column: "TradeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_StudentProfiles_CNIC",
@@ -813,21 +1079,15 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_TradeBatches_ExaminationBoardTradeId_BatchNumber",
+                name: "IX_TradeBatches_ExaminationBoardTradeId_BatchNumber_Session",
                 table: "TradeBatches",
-                columns: new[] { "ExaminationBoardTradeId", "BatchNumber" },
+                columns: new[] { "ExaminationBoardTradeId", "BatchNumber", "Session" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_TradeConsumables_ConsumableId",
-                table: "TradeConsumables",
-                column: "ConsumableId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_TradeConsumables_TradeId_ConsumableId",
-                table: "TradeConsumables",
-                columns: new[] { "TradeId", "ConsumableId" },
-                unique: true);
+                name: "IX_TradeBatches_TradeId",
+                table: "TradeBatches",
+                column: "TradeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Trades_Name",
@@ -857,6 +1117,9 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "AttendanceRecords");
+
+            migrationBuilder.DropTable(
                 name: "AuditLogs");
 
             migrationBuilder.DropTable(
@@ -866,7 +1129,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 name: "ConsumableUsages");
 
             migrationBuilder.DropTable(
-                name: "ExaminationBoardTrades");
+                name: "FacultyAssignments");
 
             migrationBuilder.DropTable(
                 name: "FacultyTrades");
@@ -875,19 +1138,28 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 name: "FeeTransactions");
 
             migrationBuilder.DropTable(
+                name: "RolePermissions");
+
+            migrationBuilder.DropTable(
+                name: "StudentDocuments");
+
+            migrationBuilder.DropTable(
                 name: "StudentFeedbacks");
+
+            migrationBuilder.DropTable(
+                name: "Consumables");
+
+            migrationBuilder.DropTable(
+                name: "Faculties");
+
+            migrationBuilder.DropTable(
+                name: "Permissions");
 
             migrationBuilder.DropTable(
                 name: "StudentTrades");
 
             migrationBuilder.DropTable(
-                name: "TradeConsumables");
-
-            migrationBuilder.DropTable(
-                name: "ExaminationBoards");
-
-            migrationBuilder.DropTable(
-                name: "Faculties");
+                name: "Users");
 
             migrationBuilder.DropTable(
                 name: "StudentProfiles");
@@ -896,19 +1168,19 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                 name: "TradeBatches");
 
             migrationBuilder.DropTable(
-                name: "Consumables");
-
-            migrationBuilder.DropTable(
-                name: "Users");
+                name: "Roles");
 
             migrationBuilder.DropTable(
                 name: "StudentUsers");
 
             migrationBuilder.DropTable(
-                name: "Trades");
+                name: "ExaminationBoardTrades");
 
             migrationBuilder.DropTable(
-                name: "Roles");
+                name: "ExaminationBoards");
+
+            migrationBuilder.DropTable(
+                name: "Trades");
         }
     }
 }

@@ -14,7 +14,6 @@ namespace EducationalManagementSystem.Domain.Entities
         public ConsumableSource Source { get; set; }
         public bool IsActive { get; set; } = true;
 
-        // Navigation Properties
         public virtual ICollection<ConsumableUsage> ConsumableUsages { get; set; } = new List<ConsumableUsage>();
     }
 }

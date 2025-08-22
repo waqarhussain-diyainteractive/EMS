@@ -1,5 +1,5 @@
 ﻿using EducationalManagementSystem.Application.Services;
-using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.Constants;
 using EducationalManagementSystem.Shared.DTOs.Consumable;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +9,7 @@ namespace EducationalManagementSystem.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+    [Authorize]
     public class ConsumableController : ControllerBase
     {
         private readonly IConsumableService _consumableService;
@@ -20,6 +20,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = Permissions.Inventory.Create)]
         public async Task<IActionResult> CreateConsumable([FromBody] CreateConsumableDto request)
         {
             var result = await _consumableService.CreateConsumableAsync(request);
@@ -27,6 +28,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = Permissions.Inventory.View)]
         public async Task<IActionResult> GetAllConsumables([FromQuery] PaginationFilter filter)
         {
             var result = await _consumableService.GetAllConsumablesAsync(filter);
@@ -34,6 +36,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = Permissions.Inventory.View)]
         public async Task<IActionResult> GetConsumableById(int id)
         {
             var result = await _consumableService.GetConsumableByIdAsync(id);
@@ -41,6 +44,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = Permissions.Inventory.Edit)]
         public async Task<IActionResult> UpdateConsumable(int id, [FromBody] UpdateConsumableDto request)
         {
             var result = await _consumableService.UpdateConsumableAsync(id, request);
@@ -48,6 +52,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = Permissions.Inventory.Delete)]
         public async Task<IActionResult> DeleteConsumable(int id)
         {
             var result = await _consumableService.DeleteConsumableAsync(id);
@@ -55,6 +60,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("{id}/add-stock")]
+        [Authorize(Policy = Permissions.Inventory.AddStock)]
         public async Task<IActionResult> AddStock(int id, [FromBody] AddStockDto request)
         {
             var result = await _consumableService.AddStockAsync(id, request);
@@ -62,6 +68,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("bulk-upload")]
+        [Authorize(Policy = Permissions.Inventory.Create)]
         public async Task<IActionResult> BulkUploadConsumables(IFormFile file)
         {
             var result = await _consumableService.BulkUploadConsumablesAsync(file);

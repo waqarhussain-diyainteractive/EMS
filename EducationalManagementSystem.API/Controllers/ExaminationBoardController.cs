@@ -1,5 +1,5 @@
 ﻿using EducationalManagementSystem.Application.Services;
-using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.Constants;
 using EducationalManagementSystem.Shared.DTOs.ExaminationBoard;
 using EducationalManagementSystem.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +9,7 @@ namespace EducationalManagementSystem.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+    [Authorize]
     public class ExaminationBoardController : ControllerBase
     {
         private readonly IExaminationBoardService _boardService;
@@ -20,6 +20,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = Permissions.Boards.Create)]
         public async Task<IActionResult> CreateBoard([FromBody] CreateBoardDto request)
         {
             var result = await _boardService.CreateBoardAsync(request);
@@ -27,6 +28,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = Permissions.Boards.View)]
         public async Task<IActionResult> GetAllBoards([FromQuery] PaginationFilter filter)
         {
             var result = await _boardService.GetAllBoardsAsync(filter);
@@ -34,6 +36,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = Permissions.Boards.View)]
         public async Task<IActionResult> GetBoardById(int id)
         {
             var result = await _boardService.GetBoardByIdAsync(id);
@@ -41,6 +44,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = Permissions.Boards.Edit)]
         public async Task<IActionResult> UpdateBoard(int id, [FromBody] UpdateBoardDto request)
         {
             var result = await _boardService.UpdateBoardAsync(id, request);
@@ -48,6 +52,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = Permissions.Boards.Delete)]
         public async Task<IActionResult> DeleteBoard(int id)
         {
             var result = await _boardService.DeleteBoardAsync(id);
@@ -55,6 +60,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("{boardId}/trades")]
+        [Authorize(Policy = Permissions.Boards.Edit)]
         public async Task<IActionResult> AssignTradeToBoard(int boardId, [FromBody] AssignTradeToBoardDto request)
         {
             var result = await _boardService.AssignTradeToBoardAsync(boardId, request);
@@ -62,6 +68,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("trade-list")]
+        [Authorize(Policy = Permissions.Boards.View)]
         public async Task<IActionResult> GetBoardTradeList()
         {
             var result = await _boardService.GetBoardTradeListAsync();

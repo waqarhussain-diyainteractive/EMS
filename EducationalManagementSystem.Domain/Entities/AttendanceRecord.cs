@@ -8,11 +8,10 @@ namespace EducationalManagementSystem.Domain.Entities
         public int StudentProfileId { get; set; }
         public int TradeBatchId { get; set; }
         public int MarkedByFacultyId { get; set; }
-        public DateOnly Date { get; set; } // Using DateOnly is modern and efficient
+        public DateOnly Date { get; set; }
         public AttendanceStatus Status { get; set; }
-        public string? Remarks { get; set; } // e.g., "Sick leave", "Family emergency"
+        public string? Remarks { get; set; }
 
-        // Navigation Properties
         public virtual StudentProfile StudentProfile { get; set; } = null!;
         public virtual TradeBatch TradeBatch { get; set; } = null!;
         public virtual Faculty MarkedByFaculty { get; set; } = null!;

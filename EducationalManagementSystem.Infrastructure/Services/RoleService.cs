@@ -20,8 +20,8 @@ namespace EducationalManagementSystem.Infrastructure.Services
         // A list of protected roles that cannot be edited or deleted.
         private readonly List<string> _protectedRoles = new List<string>
         {
-            nameof(UserRole.SuperAdmin),
-            nameof(UserRole.Admin)
+            nameof(Domain.Enums.UserRole.SuperAdmin),
+            nameof(Domain.Enums.UserRole.Admin)
         };
 
         public RoleService(IGenericRepository<Role> roleRepository, IUserRepository userRepository, IHttpContextAccessor httpContextAccessor)
@@ -39,9 +39,9 @@ namespace EducationalManagementSystem.Infrastructure.Services
             var roles = await _roleRepository.GetAllAsync();
             var rolesQuery = roles.AsQueryable();
 
-            if (currentUserRole != nameof(UserRole.SuperAdmin))
+            if (currentUserRole != nameof(Domain.Enums.UserRole.SuperAdmin))
             {
-                rolesQuery = rolesQuery.Where(r => r.Name != nameof(UserRole.SuperAdmin));
+                rolesQuery = rolesQuery.Where(r => r.Name != nameof(Domain.Enums.UserRole.SuperAdmin));
             }
 
             var finalRoles = rolesQuery

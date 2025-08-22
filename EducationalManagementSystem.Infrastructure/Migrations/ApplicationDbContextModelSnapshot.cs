@@ -796,62 +796,472 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(2820),
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 60, DateTimeKind.Utc).AddTicks(9141),
                             CreatedBy = 0,
-                            Description = "Can view student list",
-                            GroupName = "Students",
+                            Description = "Can view dashboard analytics",
+                            GroupName = "Dashboard",
                             IsDeleted = false,
-                            Name = "Students.View"
+                            Name = "Dashboard.View"
                         },
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(3954),
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(323),
                             CreatedBy = 0,
-                            Description = "Can create new students",
-                            GroupName = "Students",
+                            Description = "Can view staff users",
+                            GroupName = "User Management",
                             IsDeleted = false,
-                            Name = "Students.Create"
+                            Name = "Users.View"
                         },
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(3956),
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(326),
                             CreatedBy = 0,
-                            Description = "Can edit student details",
-                            GroupName = "Students",
+                            Description = "Can create staff users",
+                            GroupName = "User Management",
                             IsDeleted = false,
-                            Name = "Students.Edit"
+                            Name = "Users.Create"
                         },
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(3958),
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(328),
                             CreatedBy = 0,
-                            Description = "Can delete students",
-                            GroupName = "Students",
+                            Description = "Can edit staff users",
+                            GroupName = "User Management",
                             IsDeleted = false,
-                            Name = "Students.Delete"
+                            Name = "Users.Edit"
                         },
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(3959),
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(368),
                             CreatedBy = 0,
-                            Description = "Can view faculty list",
-                            GroupName = "Faculty",
+                            Description = "Can delete staff users",
+                            GroupName = "User Management",
+                            IsDeleted = false,
+                            Name = "Users.Delete"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(393),
+                            CreatedBy = 0,
+                            Description = "Can view roles",
+                            GroupName = "Role Management",
+                            IsDeleted = false,
+                            Name = "Roles.View"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(395),
+                            CreatedBy = 0,
+                            Description = "Can create roles",
+                            GroupName = "Role Management",
+                            IsDeleted = false,
+                            Name = "Roles.Create"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(396),
+                            CreatedBy = 0,
+                            Description = "Can edit roles",
+                            GroupName = "Role Management",
+                            IsDeleted = false,
+                            Name = "Roles.Edit"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(397),
+                            CreatedBy = 0,
+                            Description = "Can delete roles",
+                            GroupName = "Role Management",
+                            IsDeleted = false,
+                            Name = "Roles.Delete"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(400),
+                            CreatedBy = 0,
+                            Description = "Can manage role permissions",
+                            GroupName = "Role Management",
+                            IsDeleted = false,
+                            Name = "Permissions.Manage"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(401),
+                            CreatedBy = 0,
+                            Description = "Can view faculty",
+                            GroupName = "Faculty Management",
                             IsDeleted = false,
                             Name = "Faculty.View"
                         },
                         new
                         {
-                            Id = 6,
-                            CreatedAt = new DateTime(2025, 8, 21, 15, 14, 6, 290, DateTimeKind.Utc).AddTicks(3960),
+                            Id = 12,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(403),
                             CreatedBy = 0,
-                            Description = "Can create new faculty",
-                            GroupName = "Faculty",
+                            Description = "Can create faculty",
+                            GroupName = "Faculty Management",
                             IsDeleted = false,
                             Name = "Faculty.Create"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(404),
+                            CreatedBy = 0,
+                            Description = "Can edit faculty",
+                            GroupName = "Faculty Management",
+                            IsDeleted = false,
+                            Name = "Faculty.Edit"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(405),
+                            CreatedBy = 0,
+                            Description = "Can delete faculty",
+                            GroupName = "Faculty Management",
+                            IsDeleted = false,
+                            Name = "Faculty.Delete"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(406),
+                            CreatedBy = 0,
+                            Description = "Can manage faculty assignments",
+                            GroupName = "Faculty Management",
+                            IsDeleted = false,
+                            Name = "Faculty.ManageAssignments"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(408),
+                            CreatedBy = 0,
+                            Description = "Can view students",
+                            GroupName = "Student Management",
+                            IsDeleted = false,
+                            Name = "Students.View"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(409),
+                            CreatedBy = 0,
+                            Description = "Can create students",
+                            GroupName = "Student Management",
+                            IsDeleted = false,
+                            Name = "Students.Create"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(411),
+                            CreatedBy = 0,
+                            Description = "Can edit students",
+                            GroupName = "Student Management",
+                            IsDeleted = false,
+                            Name = "Students.Edit"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(413),
+                            CreatedBy = 0,
+                            Description = "Can delete students",
+                            GroupName = "Student Management",
+                            IsDeleted = false,
+                            Name = "Students.Delete"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(415),
+                            CreatedBy = 0,
+                            Description = "Can bulk upload students",
+                            GroupName = "Student Management",
+                            IsDeleted = false,
+                            Name = "Students.BulkUpload"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(417),
+                            CreatedBy = 0,
+                            Description = "Can manage student enrollments",
+                            GroupName = "Student Management",
+                            IsDeleted = false,
+                            Name = "Students.ManageEnrollments"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(418),
+                            CreatedBy = 0,
+                            Description = "Can view boards",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Boards.View"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(419),
+                            CreatedBy = 0,
+                            Description = "Can create boards",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Boards.Create"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(420),
+                            CreatedBy = 0,
+                            Description = "Can edit boards",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Boards.Edit"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(422),
+                            CreatedBy = 0,
+                            Description = "Can delete boards",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Boards.Delete"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(423),
+                            CreatedBy = 0,
+                            Description = "Can view trades",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Trades.View"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(424),
+                            CreatedBy = 0,
+                            Description = "Can create trades",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Trades.Create"
+                        },
+                        new
+                        {
+                            Id = 28,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(425),
+                            CreatedBy = 0,
+                            Description = "Can edit trades",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Trades.Edit"
+                        },
+                        new
+                        {
+                            Id = 29,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(426),
+                            CreatedBy = 0,
+                            Description = "Can delete trades",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Trades.Delete"
+                        },
+                        new
+                        {
+                            Id = 30,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(428),
+                            CreatedBy = 0,
+                            Description = "Can view batches",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Batches.View"
+                        },
+                        new
+                        {
+                            Id = 31,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(429),
+                            CreatedBy = 0,
+                            Description = "Can create batches",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Batches.Create"
+                        },
+                        new
+                        {
+                            Id = 32,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(430),
+                            CreatedBy = 0,
+                            Description = "Can edit batches",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Batches.Edit"
+                        },
+                        new
+                        {
+                            Id = 33,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(431),
+                            CreatedBy = 0,
+                            Description = "Can delete batches",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Batches.Delete"
+                        },
+                        new
+                        {
+                            Id = 34,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(434),
+                            CreatedBy = 0,
+                            Description = "Can view inventory",
+                            GroupName = "Inventory",
+                            IsDeleted = false,
+                            Name = "Inventory.View"
+                        },
+                        new
+                        {
+                            Id = 35,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(435),
+                            CreatedBy = 0,
+                            Description = "Can create inventory items",
+                            GroupName = "Inventory",
+                            IsDeleted = false,
+                            Name = "Inventory.Create"
+                        },
+                        new
+                        {
+                            Id = 36,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(436),
+                            CreatedBy = 0,
+                            Description = "Can edit inventory items",
+                            GroupName = "Inventory",
+                            IsDeleted = false,
+                            Name = "Inventory.Edit"
+                        },
+                        new
+                        {
+                            Id = 37,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(438),
+                            CreatedBy = 0,
+                            Description = "Can delete inventory items",
+                            GroupName = "Inventory",
+                            IsDeleted = false,
+                            Name = "Inventory.Delete"
+                        },
+                        new
+                        {
+                            Id = 38,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(439),
+                            CreatedBy = 0,
+                            Description = "Can add stock to inventory",
+                            GroupName = "Inventory",
+                            IsDeleted = false,
+                            Name = "Inventory.AddStock"
+                        },
+                        new
+                        {
+                            Id = 39,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(440),
+                            CreatedBy = 0,
+                            Description = "Can record consumable usage",
+                            GroupName = "Inventory",
+                            IsDeleted = false,
+                            Name = "Inventory.RecordUsage"
+                        },
+                        new
+                        {
+                            Id = 40,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(441),
+                            CreatedBy = 0,
+                            Description = "Can view usage reports",
+                            GroupName = "Reports",
+                            IsDeleted = false,
+                            Name = "Reports.ViewUsage"
+                        },
+                        new
+                        {
+                            Id = 41,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(442),
+                            CreatedBy = 0,
+                            Description = "Can view attendance reports",
+                            GroupName = "Reports",
+                            IsDeleted = false,
+                            Name = "Reports.ViewAttendance"
+                        },
+                        new
+                        {
+                            Id = 42,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(443),
+                            CreatedBy = 0,
+                            Description = "Can view fee transactions",
+                            GroupName = "Fees",
+                            IsDeleted = false,
+                            Name = "Fees.View"
+                        },
+                        new
+                        {
+                            Id = 43,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(445),
+                            CreatedBy = 0,
+                            Description = "Can record payments",
+                            GroupName = "Fees",
+                            IsDeleted = false,
+                            Name = "Fees.RecordPayment"
+                        },
+                        new
+                        {
+                            Id = 44,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(446),
+                            CreatedBy = 0,
+                            Description = "Can edit fee transactions",
+                            GroupName = "Fees",
+                            IsDeleted = false,
+                            Name = "Fees.Edit"
+                        },
+                        new
+                        {
+                            Id = 45,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(447),
+                            CreatedBy = 0,
+                            Description = "Can delete fee transactions",
+                            GroupName = "Fees",
+                            IsDeleted = false,
+                            Name = "Fees.Delete"
+                        },
+                        new
+                        {
+                            Id = 46,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(448),
+                            CreatedBy = 0,
+                            Description = "Can view student feedback",
+                            GroupName = "Feedback",
+                            IsDeleted = false,
+                            Name = "Feedback.View"
+                        },
+                        new
+                        {
+                            Id = 47,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(449),
+                            CreatedBy = 0,
+                            Description = "Can mark attendance",
+                            GroupName = "Attendance",
+                            IsDeleted = false,
+                            Name = "Attendance.Mark"
                         });
                 });
 
@@ -874,9 +1284,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
 
                     b.Property<int?>("DeletedBy")
                         .HasColumnType("int");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -905,7 +1312,6 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             Id = 1,
                             CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = 1,
-                            Description = "Full system access.",
                             IsDeleted = false,
                             Name = "SuperAdmin"
                         },
@@ -914,27 +1320,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             Id = 2,
                             CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = 1,
-                            Description = "Administrative access.",
                             IsDeleted = false,
                             Name = "Admin"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedBy = 1,
-                            Description = "Faculty member access.",
-                            IsDeleted = false,
-                            Name = "Faculty"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedBy = 1,
-                            Description = "Human Resources access.",
-                            IsDeleted = false,
-                            Name = "HR"
                         });
                 });
 
@@ -980,6 +1367,431 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("RolePermissions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(4848),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 1,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5759),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 2,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5761),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 3,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5762),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 4,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5779),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 5,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5780),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 6,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5781),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 7,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5781),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 8,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5782),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 9,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5782),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 10,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5783),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 11,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5783),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 12,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5784),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 13,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5785),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 14,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5785),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 15,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5786),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 16,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5786),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 17,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5787),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 18,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5788),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 19,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5788),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 20,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5789),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 21,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5789),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 22,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5790),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 23,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5790),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 24,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5791),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 25,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5791),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 26,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5792),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 27,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 28,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5792),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 28,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 29,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5793),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 29,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 30,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5794),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 30,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 31,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5794),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 31,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 32,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5795),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 32,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 33,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5795),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 33,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 34,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5796),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 34,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 35,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5796),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 35,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 36,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5797),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 36,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 37,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5797),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 37,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 38,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5798),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 38,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 39,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5798),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 39,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 40,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5799),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 40,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 41,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5799),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 41,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 42,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5800),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 42,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 43,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5800),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 43,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 44,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5801),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 44,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 45,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5801),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 45,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 46,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5802),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 46,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 47,
+                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5803),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 47,
+                            RoleId = 1
+                        });
                 });
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.StudentDocument", b =>
@@ -1577,7 +2389,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "AwQfilitjHV1GPFbYM6gNfiMfl8kRe0x1c2M2Sdr0MVpEuNrq6AHRPSzFdSrOb49",
+                            PasswordHash = "vnSGNF8cmm+t07Uk2PE7DdCwU1XPgbecb4FnGzQPW//fh+ObTKlwhLPriKtFzoW1",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });
@@ -1750,7 +2562,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("EducationalManagementSystem.Domain.Entities.Role", "Role")
-                        .WithMany()
+                        .WithMany("RolePermissions")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1863,6 +2675,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
 
             modelBuilder.Entity("EducationalManagementSystem.Domain.Entities.Role", b =>
                 {
+                    b.Navigation("RolePermissions");
+
                     b.Navigation("Users");
                 });
 

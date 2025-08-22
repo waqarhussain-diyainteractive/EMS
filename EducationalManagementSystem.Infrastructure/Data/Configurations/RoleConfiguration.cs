@@ -14,10 +14,8 @@ namespace EducationalManagementSystem.Infrastructure.Data.Configurations
             builder.HasIndex(r => r.Name).IsUnique();
 
             builder.HasData(
-                new Role { Id = 1, Name = "SuperAdmin", Description = "Full system access.", CreatedAt = SeededAt, CreatedBy = 1 },
-                new Role { Id = 2, Name = "Admin", Description = "Administrative access.", CreatedAt = SeededAt, CreatedBy = 1 },
-                new Role { Id = 3, Name = "Faculty", Description = "Faculty member access.", CreatedAt = SeededAt, CreatedBy = 1 },
-                new Role { Id = 4, Name = "HR", Description = "Human Resources access.", CreatedAt = SeededAt, CreatedBy = 1 }
+                new Role { Id = 1, Name = "SuperAdmin", CreatedAt = SeededAt, CreatedBy = 1 },
+                new Role { Id = 2, Name = "Admin", CreatedAt = SeededAt, CreatedBy = 1 }
             );
         }
     }

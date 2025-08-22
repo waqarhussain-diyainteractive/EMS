@@ -11,7 +11,6 @@ namespace EducationalManagementSystem.Domain.Entities
         public string? Address { get; set; }
         public bool IsActive { get; set; } = true;
 
-        // Navigation Properties
         public virtual ICollection<ExaminationBoardTrade> ExaminationBoardTrades { get; set; } = new List<ExaminationBoardTrade>();
     }
 }

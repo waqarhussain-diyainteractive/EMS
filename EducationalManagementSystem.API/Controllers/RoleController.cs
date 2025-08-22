@@ -1,5 +1,5 @@
 ﻿using EducationalManagementSystem.Application.Services;
-using EducationalManagementSystem.Domain.Enums;
+using EducationalManagementSystem.Shared.Constants;
 using EducationalManagementSystem.Shared.DTOs.Role;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +8,7 @@ namespace EducationalManagementSystem.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = $"{nameof(UserRole.SuperAdmin)},{nameof(UserRole.Admin)}")]
+    [Authorize]
     public class RolesController : ControllerBase
     {
         private readonly IRoleService _roleService;
@@ -19,6 +19,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = Permissions.Roles.View)]
         public async Task<IActionResult> GetAllRoles()
         {
             var result = await _roleService.GetAllRolesAsync();
@@ -26,6 +27,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = Permissions.Roles.View)]
         public async Task<IActionResult> GetRoleById(int id)
         {
             var result = await _roleService.GetRoleByIdAsync(id);
@@ -33,6 +35,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = Permissions.Roles.Create)]
         public async Task<IActionResult> CreateRole([FromBody] CreateUpdateRoleDto request)
         {
             var result = await _roleService.CreateRoleAsync(request);
@@ -40,6 +43,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = Permissions.Roles.Edit)]
         public async Task<IActionResult> UpdateRole(int id, [FromBody] CreateUpdateRoleDto request)
         {
             var result = await _roleService.UpdateRoleAsync(id, request);
@@ -47,6 +51,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = Permissions.Roles.Delete)]
         public async Task<IActionResult> DeleteRole(int id)
         {
             var result = await _roleService.DeleteRoleAsync(id);
