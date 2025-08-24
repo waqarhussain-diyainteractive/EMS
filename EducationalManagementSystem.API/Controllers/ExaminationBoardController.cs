@@ -60,7 +60,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpPost("{boardId}/trades")]
-        [Authorize(Policy = Permissions.Boards.Edit)]
+        [Authorize(Policy = Permissions.Boards.AssignTradeToBoard)]
         public async Task<IActionResult> AssignTradeToBoard(int boardId, [FromBody] AssignTradeToBoardDto request)
         {
             var result = await _boardService.AssignTradeToBoardAsync(boardId, request);
@@ -68,7 +68,7 @@ namespace EducationalManagementSystem.API.Controllers
         }
 
         [HttpGet("trade-list")]
-        [Authorize(Policy = Permissions.Boards.View)]
+        [Authorize(Policy = Permissions.Boards.BoardTradeList)]
         public async Task<IActionResult> GetBoardTradeList()
         {
             var result = await _boardService.GetBoardTradeListAsync();

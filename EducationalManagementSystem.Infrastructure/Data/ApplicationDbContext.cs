@@ -78,33 +78,36 @@ namespace EducationalManagementSystem.Infrastructure.Data
                 new Permission { Id = 23, Name = Shared.Constants.Permissions.Boards.Create, Description = "Can create boards", GroupName = "Academic Setup" },
                 new Permission { Id = 24, Name = Shared.Constants.Permissions.Boards.Edit, Description = "Can edit boards", GroupName = "Academic Setup" },
                 new Permission { Id = 25, Name = Shared.Constants.Permissions.Boards.Delete, Description = "Can delete boards", GroupName = "Academic Setup" },
-                new Permission { Id = 26, Name = Shared.Constants.Permissions.Trades.View, Description = "Can view trades", GroupName = "Academic Setup" },
-                new Permission { Id = 27, Name = Shared.Constants.Permissions.Trades.Create, Description = "Can create trades", GroupName = "Academic Setup" },
-                new Permission { Id = 28, Name = Shared.Constants.Permissions.Trades.Edit, Description = "Can edit trades", GroupName = "Academic Setup" },
-                new Permission { Id = 29, Name = Shared.Constants.Permissions.Trades.Delete, Description = "Can delete trades", GroupName = "Academic Setup" },
-                new Permission { Id = 30, Name = Shared.Constants.Permissions.Batches.View, Description = "Can view batches", GroupName = "Academic Setup" },
-                new Permission { Id = 31, Name = Shared.Constants.Permissions.Batches.Create, Description = "Can create batches", GroupName = "Academic Setup" },
-                new Permission { Id = 32, Name = Shared.Constants.Permissions.Batches.Edit, Description = "Can edit batches", GroupName = "Academic Setup" },
-                new Permission { Id = 33, Name = Shared.Constants.Permissions.Batches.Delete, Description = "Can delete batches", GroupName = "Academic Setup" },
+                new Permission { Id = 26, Name = Shared.Constants.Permissions.Boards.AssignTradeToBoard, Description = "Can assign trade to board", GroupName = "Academic Setup" },
+                new Permission { Id = 27, Name = Shared.Constants.Permissions.Boards.BoardTradeList, Description = "Can show board trade list", GroupName = "Academic Setup" },
+
+                new Permission { Id = 28, Name = Shared.Constants.Permissions.Trades.View, Description = "Can view trades", GroupName = "Academic Setup" },
+                new Permission { Id = 29, Name = Shared.Constants.Permissions.Trades.Create, Description = "Can create trades", GroupName = "Academic Setup" },
+                new Permission { Id = 30, Name = Shared.Constants.Permissions.Trades.Edit, Description = "Can edit trades", GroupName = "Academic Setup" },
+                new Permission { Id = 31, Name = Shared.Constants.Permissions.Trades.Delete, Description = "Can delete trades", GroupName = "Academic Setup" },
+                new Permission { Id = 32, Name = Shared.Constants.Permissions.Batches.View, Description = "Can view batches", GroupName = "Academic Setup" },
+                new Permission { Id = 33, Name = Shared.Constants.Permissions.Batches.Create, Description = "Can create batches", GroupName = "Academic Setup" },
+                new Permission { Id = 34, Name = Shared.Constants.Permissions.Batches.Edit, Description = "Can edit batches", GroupName = "Academic Setup" },
+                new Permission { Id = 35, Name = Shared.Constants.Permissions.Batches.Delete, Description = "Can delete batches", GroupName = "Academic Setup" },
                 // Inventory
-                new Permission { Id = 34, Name = Shared.Constants.Permissions.Inventory.View, Description = "Can view inventory", GroupName = "Inventory" },
-                new Permission { Id = 35, Name = Shared.Constants.Permissions.Inventory.Create, Description = "Can create inventory items", GroupName = "Inventory" },
-                new Permission { Id = 36, Name = Shared.Constants.Permissions.Inventory.Edit, Description = "Can edit inventory items", GroupName = "Inventory" },
-                new Permission { Id = 37, Name = Shared.Constants.Permissions.Inventory.Delete, Description = "Can delete inventory items", GroupName = "Inventory" },
-                new Permission { Id = 38, Name = Shared.Constants.Permissions.Inventory.AddStock, Description = "Can add stock to inventory", GroupName = "Inventory" },
-                new Permission { Id = 39, Name = Shared.Constants.Permissions.Inventory.RecordUsage, Description = "Can record consumable usage", GroupName = "Inventory" },
+                new Permission { Id = 36, Name = Shared.Constants.Permissions.Inventory.View, Description = "Can view inventory", GroupName = "Inventory" },
+                new Permission { Id = 37, Name = Shared.Constants.Permissions.Inventory.Create, Description = "Can create inventory items", GroupName = "Inventory" },
+                new Permission { Id = 38, Name = Shared.Constants.Permissions.Inventory.Edit, Description = "Can edit inventory items", GroupName = "Inventory" },
+                new Permission { Id = 39, Name = Shared.Constants.Permissions.Inventory.Delete, Description = "Can delete inventory items", GroupName = "Inventory" },
+                new Permission { Id = 40, Name = Shared.Constants.Permissions.Inventory.AddStock, Description = "Can add stock to inventory", GroupName = "Inventory" },
+                new Permission { Id = 41, Name = Shared.Constants.Permissions.Inventory.RecordUsage, Description = "Can record consumable usage", GroupName = "Inventory" },
                 // Reports
-                new Permission { Id = 40, Name = Shared.Constants.Permissions.Reports.ViewUsage, Description = "Can view usage reports", GroupName = "Reports" },
-                new Permission { Id = 41, Name = Shared.Constants.Permissions.Reports.ViewAttendance, Description = "Can view attendance reports", GroupName = "Reports" },
+                new Permission { Id = 42, Name = Shared.Constants.Permissions.Reports.ViewUsage, Description = "Can view usage reports", GroupName = "Reports" },
+                new Permission { Id = 43, Name = Shared.Constants.Permissions.Reports.ViewAttendance, Description = "Can view attendance reports", GroupName = "Reports" },
                 // Fees
-                new Permission { Id = 42, Name = Shared.Constants.Permissions.Fees.View, Description = "Can view fee transactions", GroupName = "Fees" },
-                new Permission { Id = 43, Name = Shared.Constants.Permissions.Fees.RecordPayment, Description = "Can record payments", GroupName = "Fees" },
-                new Permission { Id = 44, Name = Shared.Constants.Permissions.Fees.Edit, Description = "Can edit fee transactions", GroupName = "Fees" },
-                new Permission { Id = 45, Name = Shared.Constants.Permissions.Fees.Delete, Description = "Can delete fee transactions", GroupName = "Fees" },
+                new Permission { Id = 44, Name = Shared.Constants.Permissions.Fees.View, Description = "Can view fee transactions", GroupName = "Fees" },
+                new Permission { Id = 45, Name = Shared.Constants.Permissions.Fees.RecordPayment, Description = "Can record payments", GroupName = "Fees" },
+                new Permission { Id = 46, Name = Shared.Constants.Permissions.Fees.Edit, Description = "Can edit fee transactions", GroupName = "Fees" },
+                new Permission { Id = 47, Name = Shared.Constants.Permissions.Fees.Delete, Description = "Can delete fee transactions", GroupName = "Fees" },
                 // Feedback
-                new Permission { Id = 46, Name = Shared.Constants.Permissions.Feedback.View, Description = "Can view student feedback", GroupName = "Feedback" },
+                new Permission { Id = 48, Name = Shared.Constants.Permissions.Feedback.View, Description = "Can view student feedback", GroupName = "Feedback" },
                 // Attendance (for Faculty)
-                new Permission { Id = 47, Name = Shared.Constants.Permissions.Attendance.Mark, Description = "Can mark attendance", GroupName = "Attendance" }
+                new Permission { Id = 49, Name = Shared.Constants.Permissions.Attendance.Mark, Description = "Can mark attendance", GroupName = "Attendance" }
             };
             modelBuilder.Entity<Permission>().HasData(permissions);
 

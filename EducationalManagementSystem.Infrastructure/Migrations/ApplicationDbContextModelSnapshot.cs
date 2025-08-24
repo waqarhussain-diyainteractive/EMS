@@ -796,7 +796,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 60, DateTimeKind.Utc).AddTicks(9141),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(1181),
                             CreatedBy = 0,
                             Description = "Can view dashboard analytics",
                             GroupName = "Dashboard",
@@ -806,7 +806,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(323),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2161),
                             CreatedBy = 0,
                             Description = "Can view staff users",
                             GroupName = "User Management",
@@ -816,7 +816,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(326),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2164),
                             CreatedBy = 0,
                             Description = "Can create staff users",
                             GroupName = "User Management",
@@ -826,7 +826,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(328),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2166),
                             CreatedBy = 0,
                             Description = "Can edit staff users",
                             GroupName = "User Management",
@@ -836,7 +836,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(368),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2167),
                             CreatedBy = 0,
                             Description = "Can delete staff users",
                             GroupName = "User Management",
@@ -846,7 +846,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 6,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(393),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2171),
                             CreatedBy = 0,
                             Description = "Can view roles",
                             GroupName = "Role Management",
@@ -856,7 +856,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 7,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(395),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2173),
                             CreatedBy = 0,
                             Description = "Can create roles",
                             GroupName = "Role Management",
@@ -866,7 +866,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 8,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(396),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2174),
                             CreatedBy = 0,
                             Description = "Can edit roles",
                             GroupName = "Role Management",
@@ -876,7 +876,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 9,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(397),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2175),
                             CreatedBy = 0,
                             Description = "Can delete roles",
                             GroupName = "Role Management",
@@ -886,7 +886,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 10,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(400),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2177),
                             CreatedBy = 0,
                             Description = "Can manage role permissions",
                             GroupName = "Role Management",
@@ -896,7 +896,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 11,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(401),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2179),
                             CreatedBy = 0,
                             Description = "Can view faculty",
                             GroupName = "Faculty Management",
@@ -906,7 +906,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 12,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(403),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2180),
                             CreatedBy = 0,
                             Description = "Can create faculty",
                             GroupName = "Faculty Management",
@@ -916,7 +916,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 13,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(404),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2181),
                             CreatedBy = 0,
                             Description = "Can edit faculty",
                             GroupName = "Faculty Management",
@@ -926,7 +926,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 14,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(405),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2182),
                             CreatedBy = 0,
                             Description = "Can delete faculty",
                             GroupName = "Faculty Management",
@@ -936,7 +936,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 15,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(406),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2184),
                             CreatedBy = 0,
                             Description = "Can manage faculty assignments",
                             GroupName = "Faculty Management",
@@ -946,7 +946,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 16,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(408),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2185),
                             CreatedBy = 0,
                             Description = "Can view students",
                             GroupName = "Student Management",
@@ -956,7 +956,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 17,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(409),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2186),
                             CreatedBy = 0,
                             Description = "Can create students",
                             GroupName = "Student Management",
@@ -966,7 +966,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 18,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(411),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2188),
                             CreatedBy = 0,
                             Description = "Can edit students",
                             GroupName = "Student Management",
@@ -976,7 +976,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 19,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(413),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2190),
                             CreatedBy = 0,
                             Description = "Can delete students",
                             GroupName = "Student Management",
@@ -986,7 +986,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 20,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(415),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2191),
                             CreatedBy = 0,
                             Description = "Can bulk upload students",
                             GroupName = "Student Management",
@@ -996,7 +996,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 21,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(417),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2192),
                             CreatedBy = 0,
                             Description = "Can manage student enrollments",
                             GroupName = "Student Management",
@@ -1006,7 +1006,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 22,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(418),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2193),
                             CreatedBy = 0,
                             Description = "Can view boards",
                             GroupName = "Academic Setup",
@@ -1016,7 +1016,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 23,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(419),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2195),
                             CreatedBy = 0,
                             Description = "Can create boards",
                             GroupName = "Academic Setup",
@@ -1026,7 +1026,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 24,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(420),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2196),
                             CreatedBy = 0,
                             Description = "Can edit boards",
                             GroupName = "Academic Setup",
@@ -1036,7 +1036,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 25,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(422),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2197),
                             CreatedBy = 0,
                             Description = "Can delete boards",
                             GroupName = "Academic Setup",
@@ -1046,7 +1046,27 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 26,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(423),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2250),
+                            CreatedBy = 0,
+                            Description = "Can assign trade to board",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Boards.AssignTradeToBoard"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2252),
+                            CreatedBy = 0,
+                            Description = "Can show board trade list",
+                            GroupName = "Academic Setup",
+                            IsDeleted = false,
+                            Name = "Boards.BoardTradeList"
+                        },
+                        new
+                        {
+                            Id = 28,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2253),
                             CreatedBy = 0,
                             Description = "Can view trades",
                             GroupName = "Academic Setup",
@@ -1055,8 +1075,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 27,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(424),
+                            Id = 29,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2254),
                             CreatedBy = 0,
                             Description = "Can create trades",
                             GroupName = "Academic Setup",
@@ -1065,8 +1085,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 28,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(425),
+                            Id = 30,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2256),
                             CreatedBy = 0,
                             Description = "Can edit trades",
                             GroupName = "Academic Setup",
@@ -1075,8 +1095,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 29,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(426),
+                            Id = 31,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2257),
                             CreatedBy = 0,
                             Description = "Can delete trades",
                             GroupName = "Academic Setup",
@@ -1085,8 +1105,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 30,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(428),
+                            Id = 32,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2258),
                             CreatedBy = 0,
                             Description = "Can view batches",
                             GroupName = "Academic Setup",
@@ -1095,8 +1115,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 31,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(429),
+                            Id = 33,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2259),
                             CreatedBy = 0,
                             Description = "Can create batches",
                             GroupName = "Academic Setup",
@@ -1105,8 +1125,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 32,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(430),
+                            Id = 34,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2277),
                             CreatedBy = 0,
                             Description = "Can edit batches",
                             GroupName = "Academic Setup",
@@ -1115,8 +1135,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 33,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(431),
+                            Id = 35,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2278),
                             CreatedBy = 0,
                             Description = "Can delete batches",
                             GroupName = "Academic Setup",
@@ -1125,8 +1145,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 34,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(434),
+                            Id = 36,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2279),
                             CreatedBy = 0,
                             Description = "Can view inventory",
                             GroupName = "Inventory",
@@ -1135,8 +1155,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 35,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(435),
+                            Id = 37,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2281),
                             CreatedBy = 0,
                             Description = "Can create inventory items",
                             GroupName = "Inventory",
@@ -1145,8 +1165,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 36,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(436),
+                            Id = 38,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2282),
                             CreatedBy = 0,
                             Description = "Can edit inventory items",
                             GroupName = "Inventory",
@@ -1155,8 +1175,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 37,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(438),
+                            Id = 39,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2283),
                             CreatedBy = 0,
                             Description = "Can delete inventory items",
                             GroupName = "Inventory",
@@ -1165,8 +1185,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 38,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(439),
+                            Id = 40,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2284),
                             CreatedBy = 0,
                             Description = "Can add stock to inventory",
                             GroupName = "Inventory",
@@ -1175,8 +1195,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 39,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(440),
+                            Id = 41,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2286),
                             CreatedBy = 0,
                             Description = "Can record consumable usage",
                             GroupName = "Inventory",
@@ -1185,8 +1205,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 40,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(441),
+                            Id = 42,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2287),
                             CreatedBy = 0,
                             Description = "Can view usage reports",
                             GroupName = "Reports",
@@ -1195,8 +1215,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 41,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(442),
+                            Id = 43,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2288),
                             CreatedBy = 0,
                             Description = "Can view attendance reports",
                             GroupName = "Reports",
@@ -1205,8 +1225,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 42,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(443),
+                            Id = 44,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2289),
                             CreatedBy = 0,
                             Description = "Can view fee transactions",
                             GroupName = "Fees",
@@ -1215,8 +1235,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 43,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(445),
+                            Id = 45,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2291),
                             CreatedBy = 0,
                             Description = "Can record payments",
                             GroupName = "Fees",
@@ -1225,8 +1245,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 44,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(446),
+                            Id = 46,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2292),
                             CreatedBy = 0,
                             Description = "Can edit fee transactions",
                             GroupName = "Fees",
@@ -1235,8 +1255,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 45,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(447),
+                            Id = 47,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2293),
                             CreatedBy = 0,
                             Description = "Can delete fee transactions",
                             GroupName = "Fees",
@@ -1245,8 +1265,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 46,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(448),
+                            Id = 48,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2295),
                             CreatedBy = 0,
                             Description = "Can view student feedback",
                             GroupName = "Feedback",
@@ -1255,8 +1275,8 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = 47,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(449),
+                            Id = 49,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(2296),
                             CreatedBy = 0,
                             Description = "Can mark attendance",
                             GroupName = "Attendance",
@@ -1322,6 +1342,22 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             CreatedBy = 1,
                             IsDeleted = false,
                             Name = "Admin"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 1,
+                            IsDeleted = false,
+                            Name = "Faculty"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 1,
+                            IsDeleted = false,
+                            Name = "Student"
                         });
                 });
 
@@ -1372,7 +1408,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(4848),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(6958),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 1,
@@ -1381,7 +1417,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5759),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7881),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 2,
@@ -1390,7 +1426,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5761),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7884),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 3,
@@ -1399,7 +1435,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5762),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7884),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 4,
@@ -1408,7 +1444,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5779),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7885),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 5,
@@ -1417,7 +1453,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 6,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5780),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7885),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 6,
@@ -1426,7 +1462,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 7,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5781),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7886),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 7,
@@ -1435,7 +1471,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 8,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5781),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7887),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 8,
@@ -1444,7 +1480,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 9,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5782),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7887),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 9,
@@ -1453,7 +1489,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 10,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5782),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7888),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 10,
@@ -1462,7 +1498,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 11,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5783),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7888),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 11,
@@ -1471,7 +1507,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 12,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5783),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7889),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 12,
@@ -1480,7 +1516,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 13,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5784),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7890),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 13,
@@ -1489,7 +1525,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 14,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5785),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7891),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 14,
@@ -1498,7 +1534,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 15,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5785),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7891),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 15,
@@ -1507,7 +1543,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 16,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5786),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7892),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 16,
@@ -1516,7 +1552,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 17,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5786),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7893),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 17,
@@ -1525,7 +1561,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 18,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5787),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7893),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 18,
@@ -1534,7 +1570,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 19,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5788),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7894),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 19,
@@ -1543,7 +1579,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 20,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5788),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7894),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 20,
@@ -1552,7 +1588,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 21,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5789),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7895),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 21,
@@ -1561,7 +1597,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 22,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5789),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7895),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 22,
@@ -1570,7 +1606,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 23,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5790),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7896),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 23,
@@ -1579,7 +1615,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 24,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5790),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7896),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 24,
@@ -1588,7 +1624,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 25,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5791),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7897),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 25,
@@ -1597,7 +1633,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 26,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5791),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7898),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 26,
@@ -1606,7 +1642,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 27,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5792),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7898),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 27,
@@ -1615,7 +1651,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 28,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5792),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7899),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 28,
@@ -1624,7 +1660,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 29,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5793),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7899),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 29,
@@ -1633,7 +1669,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 30,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5794),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7900),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 30,
@@ -1642,7 +1678,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 31,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5794),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7900),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 31,
@@ -1651,7 +1687,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 32,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5795),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7901),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 32,
@@ -1660,7 +1696,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 33,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5795),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7901),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 33,
@@ -1669,7 +1705,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 34,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5796),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7902),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 34,
@@ -1678,7 +1714,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 35,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5796),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7902),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 35,
@@ -1687,7 +1723,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 36,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5797),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7903),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 36,
@@ -1696,7 +1732,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 37,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5797),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7903),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 37,
@@ -1705,7 +1741,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 38,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5798),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7904),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 38,
@@ -1714,7 +1750,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 39,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5798),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7921),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 39,
@@ -1723,7 +1759,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 40,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5799),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7921),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 40,
@@ -1732,7 +1768,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 41,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5799),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7922),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 41,
@@ -1741,7 +1777,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 42,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5800),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7923),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 42,
@@ -1750,7 +1786,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 43,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5800),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7923),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 43,
@@ -1759,7 +1795,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 44,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5801),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7924),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 44,
@@ -1768,7 +1804,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 45,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5801),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7924),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 45,
@@ -1777,7 +1813,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 46,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5802),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7925),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 46,
@@ -1786,10 +1822,28 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                         new
                         {
                             Id = 47,
-                            CreatedAt = new DateTime(2025, 8, 22, 17, 37, 30, 61, DateTimeKind.Utc).AddTicks(5803),
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7925),
                             CreatedBy = 0,
                             IsDeleted = false,
                             PermissionId = 47,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 48,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7926),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 48,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 49,
+                            CreatedAt = new DateTime(2025, 8, 23, 14, 23, 21, 716, DateTimeKind.Utc).AddTicks(7926),
+                            CreatedBy = 0,
+                            IsDeleted = false,
+                            PermissionId = 49,
                             RoleId = 1
                         });
                 });
@@ -2389,7 +2443,7 @@ namespace EducationalManagementSystem.Infrastructure.Migrations
                             IsEmailVerified = true,
                             IsPhoneVerified = true,
                             Name = "Waqar Hussain",
-                            PasswordHash = "vnSGNF8cmm+t07Uk2PE7DdCwU1XPgbecb4FnGzQPW//fh+ObTKlwhLPriKtFzoW1",
+                            PasswordHash = "Z0P10/8Fmb84OfO+aBwxtD7TSwKtEu/wgfbmpncfMO9w5oHuywuPLK5gAwfkRluK",
                             PhoneNumber = "+923022900449",
                             RoleId = 1
                         });

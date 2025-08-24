@@ -15,7 +15,9 @@ namespace EducationalManagementSystem.Infrastructure.Data.Configurations
 
             builder.HasData(
                 new Role { Id = 1, Name = "SuperAdmin", CreatedAt = SeededAt, CreatedBy = 1 },
-                new Role { Id = 2, Name = "Admin", CreatedAt = SeededAt, CreatedBy = 1 }
+                new Role { Id = 2, Name = "Admin", CreatedAt = SeededAt, CreatedBy = 1 },
+                new Role { Id = 3, Name = "Faculty", CreatedAt = SeededAt, CreatedBy = 1 },
+                new Role { Id = 4, Name = "Student", CreatedAt = SeededAt, CreatedBy = 1 }
             );
         }
     }

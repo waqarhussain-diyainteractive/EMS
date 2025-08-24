@@ -53,6 +53,8 @@
             public const string Create = "Boards.Create";
             public const string Edit = "Boards.Edit";
             public const string Delete = "Boards.Delete";
+            public const string AssignTradeToBoard = "Boards.AssignTradeToBoard";
+            public const string BoardTradeList = "Boards.BoardTradeList";
         }
 
         public static class Trades
